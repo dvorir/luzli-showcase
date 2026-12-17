@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luzli — designing a planner that learns the student</title>
+<meta name="description" content="Case study: the architecture and design decisions behind Luzli, a student planning app that learns each student's pace and effort.">
+<style>
+  :root{
+    --bg:#fbfaf7; --surface:#ffffff; --ink:#1d2330; --muted:#5d6675; --line:#e7e3da;
+    --accent:#3d5afe; --accent-soft:#eef1ff; --calm:#2e7d6b; --calm-soft:#e7f4f0; --warm:#b4532a; --warm-soft:#fbeee7;
+    --radius:14px; --shadow:0 1px 2px rgba(20,25,40,.05),0 6px 24px rgba(20,25,40,.06);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#12151c; --surface:#1a1f29; --ink:#e9ecf2; --muted:#a3abba; --line:#2a303c;
+      --accent:#8c9eff; --accent-soft:#232a45; --calm:#6cc5ad; --calm-soft:#1c2f2b; --warm:#f0a07a; --warm-soft:#33241d; }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  a{color:var(--accent)}
+  .wrap{max-width:920px;margin:0 auto;padding:0 24px}
+  nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;gap:20px;align-items:center;height:56px;overflow-x:auto;white-space:nowrap}
+  nav b{margin-right:auto;letter-spacing:.2px}
+  nav a{color:var(--muted);text-decoration:none;font-size:15px}
+  nav a:hover{color:var(--ink)}
+  header{padding:72px 0 40px}
+  .tag{display:inline-block;font-size:13px;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+  h1{font-size:clamp(34px,5vw,52px);line-height:1.1;margin:16px 0 16px;letter-spacing:-.5px}
+  h2{font-size:30px;margin:0 0 8px;letter-spacing:-.3px}
+  h3{font-size:19px;margin:0 0 6px}
+  .lead{font-size:20px;color:var(--muted);max-width:720px}
+  .meta{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:24px;color:var(--muted);font-size:15px}
+  .meta strong{color:var(--ink)}
+  section{padding:56px 0;border-top:1px solid var(--line)}
+  .sub{color:var(--muted);margin:0 0 28px;max-width:700px}
+  .grid{display:grid;gap:16px}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow)}
+  .card p{margin:6px 0 0;color:var(--muted)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:15px}
+  /* journey */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .tabs button{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 16px;cursor:pointer}
+  .tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .panel{display:none}
+  .panel.on{display:block}
+  .verdict{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:10px}
+  .no{background:var(--warm-soft);color:var(--warm)} .yes{background:var(--calm-soft);color:var(--calm)}
+  .kv{display:grid;grid-template-columns:130px 1fr;gap:6px 16px;margin-top:12px;font-size:16px}
+  .kv dt{color:var(--muted)} .kv dd{margin:0}
+  /* playground */
+  .play{display:grid;grid-template-columns:minmax(260px,1fr) minmax(260px,1.2fr);gap:20px}
+  @media (max-width:720px){.play{grid-template-columns:1fr}}
+  label.row{display:grid;grid-template-columns:110px 1fr 54px;align-items:center;gap:10px;margin:10px 0;font-size:15px}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .out{font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
+  .result .big{font-size:34px;font-weight:700;letter-spacing:-.5px}
+  .result .why{color:var(--muted);font-size:15px;margin-top:6px}
+  .bar{position:relative;height:38px;margin:18px 0 6px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+  .bar .range{position:absolute;top:8px;bottom:8px;background:var(--accent-soft);border:1px solid var(--accent);border-radius:6px}
+  .bar .pt{position:absolute;top:4px;bottom:4px;width:3px;background:var(--accent);border-radius:2px}
+  .axis{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+  .presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .presets button{font:inherit;font-size:13px;border:1px dashed var(--line);background:none;color:var(--muted);border-radius:8px;padding:4px 10px;cursor:pointer}
+  .presets button:hover{color:var(--ink);border-color:var(--muted)}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  /* quadrant */
+  .quad{display:grid;grid-template-columns:28px 1fr;gap:8px}
+  .qgrid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px;min-height:300px}
+  .q{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface);cursor:pointer;transition:transform .15s,border-color .15s}
+  .q:hover,.q:focus{transform:translateY(-2px);border-color:var(--accent);outline:none}
+  .q small{color:var(--muted);display:block}
+  .q .plan{display:none;margin-top:8px;font-size:14px;color:var(--calm)}
+  .q.open .plan{display:block}
+  .ylab{writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;color:var(--muted);font-size:13px}
+  .xlab{grid-column:2;text-align:center;color:var(--muted);font-size:13px}
+  /* layers */
+  .layers{display:flex;flex-direction:column;gap:10px}
+  .layer{display:grid;grid-template-columns:170px 1fr;gap:16px;align-items:center;padding:14px 18px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+  .layer code{font-weight:700}
+  .layer.core{border-color:var(--accent);background:var(--accent-soft)}
+  .arrow{text-align:center;color:var(--muted);font-size:13px}
+  /* decisions */
+  details{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:0 20px}
+  summary{cursor:pointer;padding:16px 0;font-weight:600;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"＋";color:var(--muted);margin-right:10px}
+  details[open] summary::before{content:"－"}
+  details .body{padding:0 0 18px;color:var(--muted)}
+  details .body b{color:var(--ink)}
+  .road li{margin:6px 0}
+  .done{color:var(--calm)} .todo{color:var(--muted)}
+  footer{padding:48px 0 80px;color:var(--muted);font-size:15px;border-top:1px solid var(--line)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <b>Luzli</b>
+  <a href="#problem">Problem</a>
+  <a href="#journey">Design journey</a>
+  <a href="#playground">Playground</a>
+  <a href="#decisions">Decisions</a>
+  <a href="#architecture">Architecture</a>
+  <a href="#privacy">Privacy</a>
+  <a href="#process">Process</a>
+</div></nav>
+
+<header><div class="wrap">
+  <span class="tag">Case study · design phase</span>
+  <h1>Designing a planner that learns the student</h1>
+  <p class="lead">Luzli helps students balance study, work and life. It pulls assignments from Moodle, schedules them into real free time, and learns how long, and how hard, each kind of task is <em>for this student</em>.</p>
+  <div class="meta">
+    <span><strong>My role:</strong> architecture, domain logic, LLM integration, server</span>
+    <span><strong>Team:</strong> 4 (2 developers, 2 business &amp; research)</span>
+    <span><strong>Status:</strong> architecture and design decisions done; no prototype yet</span>
+  </div>
+</div></header>
+
+<section id="problem"><div class="wrap">
+  <h2>The problem</h2>
+  <p class="sub">Planning apps are easy to download and easy to abandon. On average only about 4% of productivity-app users are still active after 30 days.</p>
+  <div class="grid g3">
+    <div class="card"><h3>Lists, not decisions</h3><p>Most tools record tasks but don't help decide what to do now, or when.</p></div>
+    <div class="card"><h3>Life gets squeezed</h3><p>Rest and friends are the first things to go when deadlines pile up.</p></div>
+    <div class="card"><h3>One size fits nobody</h3><p>The same assignment takes different time, and different effort, for different students.</p></div>
+  </div>
+  <h3 style="margin-top:32px">Lines the product never crosses</h3>
+  <div class="chips" style="margin-top:12px">
+    <span class="chip">At most 5 tasks in "Now"</span>
+    <span class="chip">No "you failed", no red overdue piles</span>
+    <span class="chip">0–3 reminders a day, user's choice</span>
+    <span class="chip">Never lose data</span>
+    <span class="chip">Never override a user's choice without asking</span>
+    <span class="chip">Difficulties, never diagnoses</span>
+  </div>
+</div></section>
+
+<section id="journey"><div class="wrap">
+  <h2>Design journey: predicting time and effort</h2>
+  <p class="sub">The core question: how long will this task take this student, and how hard will it be? I went through three designs. Two were rejected, and each rejection taught something.</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="j1">1 · Fixed categories</button>
+    <button role="tab" aria-selected="false" data-tab="j2">2 · Task dimensions</button>
+    <button role="tab" aria-selected="false" data-tab="j3">3 · Learn from history</button>
+  </div>
+  <div class="card panel on" id="j1">
+    <span class="verdict no">Rejected</span>
+    <h3>Put every task in a box: reading, writing, coding…</h3>
+    <dl class="kv">
+      <dt>Idea</dt><dd>Learn the student's pace per category.</dd>
+      <dt>Why it failed</dt><dd>Real assignments mix several kinds of work. A data-structures exercise is problem-solving <em>and</em> coding at the same time, so you can't split it.</dd>
+      <dt>Kept</dt><dd>A short category list, used later only as a helper.</dd>
+    </dl>
+  </div>
+  <div class="card panel" id="j2">
+    <span class="verdict no">Rejected</span>
+    <h3>Describe each task on several scales</h3>
+    <dl class="kv">
+      <dt>Idea</dt><dd>Thinking, output, intake, clarity, novelty, each 0–3. Predict from similar points on the "map".</dd>
+      <dt>Why it failed</dt><dd>Too many definitions, and an LLM call for every task: slow, costly, hard to explain.</dd>
+      <dt>Kept</dt><dd>"Predict from similar past tasks", the key insight.</dd>
+    </dl>
+  </div>
+  <div class="card panel" id="j3">
+    <span class="verdict yes">Chosen</span>
+    <h3>Most assignments recur. Learn from the student's own history.</h3>
+    <dl class="kv">
+      <dt>Model</dt><dd>Each task has a <b>course</b> and a <b>family</b> ("Exercise 4" belongs with "Exercise 3"). A helper work type is set once per family.</dd>
+      <dt>Learned</dt><dd>Two separate values per family: <b>time</b> (how much to reserve) and <b>effort</b> (when and how).</dd>
+      <dt>Why it wins</dt><dd>Instant, nearly free, works offline, and explainable: <em>"4 hours, because Exercise 3 took you 4."</em></dd>
+    </dl>
+  </div>
+</div></section>
+
+<section id="effort"><div class="wrap">
+  <h2>Time is not difficulty</h2>
+  <p class="sub">A long probability exercise can be light. A short theory proof can be exhausting. So Luzli learns them separately, and they drive different decisions. Click a quadrant.</p>
+  <div class="quad">
+    <div class="ylab">Effort ↑</div>
+    <div class="qgrid">
+      <div class="q" tabindex="0"><b>Short · heavy</b><small>e.g. a data-structures proof</small><div class="plan">→ Peak hours, a 45-minute session, never next to another heavy task.</div></div>
+      <div class="q" tabindex="0"><b>Long · heavy</b><small>e.g. a final project</small><div class="plan">→ Spread over several days, small first step, start early.</div></div>
+      <div class="q" tabindex="0"><b>Short · light</b><small>e.g. a reading quiz</small><div class="plan">→ Fits a gap between classes, even at low-energy times.</div></div>
+      <div class="q" tabindex="0"><b>Long · light</b><small>e.g. a long probability set</small><div class="plan">→ Longer blocks are fine, including evenings.</div></div>
+    </div>
+    <div></div><div class="xlab">Time →</div>
+  </div>
+</div></section>
+
+<section id="playground"><div class="wrap">
+  <h2>Playground: how a prediction is made</h2>
+  <p class="sub">Move the hours a student spent on the last three exercises in a family and watch how the estimate for the next one changes. This is a simplified illustration of the logic, not the product.</p>
+  <div class="card play">
+    <div>
+      <label class="row">Exercise 1 <input type="range" id="e1" min="1" max="8" step="0.5" value="2"><span class="out" id="o1"></span></label>
+      <label class="row">Exercise 2 <input type="range" id="e2" min="1" max="8" step="0.5" value="3"><span class="out" id="o2"></span></label>
+      <label class="row">Exercise 3 <input type="range" id="e3" min="1" max="8" step="0.5" value="4"><span class="out" id="o3"></span></label>
+      <div class="presets">
+        <button data-p="2,3,4">Getting harder</button>
+        <button data-p="4,4,4">Steady</button>
+        <button data-p="2,6,2.5">Easy/hard alternating</button>
+      </div>
+    </div>
+    <div class="result">
+      <div style="color:var(--muted);font-size:14px">Exercise 4, estimate</div>
+      <div class="big" id="est"></div>
+      <div class="bar" aria-hidden="true"><div class="range" id="rg"></div><div class="pt" id="pt"></div></div>
+      <div class="axis"><span>0h</span><span>5h</span><span>10h</span></div>
+      <div class="why" id="why"></div>
+    </div>
+  </div>
+  <p class="note">Rules shown: use a trend only when a straight line explains the history well; otherwise use the median. The range is the uncertainty, and the time reserved before the deadline follows the top of the range. There is no fixed "+30%".</p>
+</div></section>
+
+<section id="decisions"><div class="wrap">
+  <h2>Decision records</h2>
+  <p class="sub">Each decision is written down before any code: the context, the options, the choice and its cost.</p>
+
+  <details><summary>The LLM translates; deterministic code decides</summary><div class="body">
+    <b>Context:</b> an LLM could both understand a task and schedule it.<br>
+    <b>Choice:</b> the LLM only turns free text into structured data. Scheduling is pure, deterministic code.<br>
+    <b>Why:</b> the same input gives the same plan, it is testable, instant and explainable.<br>
+    <b>Cost:</b> scheduling rules must be designed explicitly, not "prompted".
+  </div></details>
+
+  <details><summary>Rules first, LLM last: about 0–15 calls a semester</summary><div class="body">
+    <b>Options compared:</b> classify every task with an LLM (≈60 calls), multi-dimension scoring (≈60 longer calls), a fine-tuned model (training + upkeep), or history + rules.<br>
+    <b>Choice:</b> title clean-up and simple rules, and an LLM call only for a never-seen family, once, batched and cached.<br>
+    <b>Cost:</b> rules need maintenance; early-semester predictions are rough.
+  </div></details>
+
+  <details><summary>Uncertainty-based buffer instead of a fixed "+30%"</summary><div class="body">
+    <b>Context:</b> estimates are wrong in both directions, and differently per student.<br>
+    <b>Choice:</b> predict a range; the buffer before the deadline comes from the width of the student's own range.<br>
+    <b>Goal:</b> finish well before the deadline, without filling the schedule less.
+  </div></details>
+
+  <details><summary>Cold start: fallback levels, blended gradually</summary><div class="body">
+    <b>Order:</b> same family in this course → same work type → same course → all tasks → neutral default.<br>
+    <b>Why blend:</b> one data point should matter a little, not take over.<br>
+    <b>Later, opt-in:</b> anonymous, aggregated patterns from past students of the same course, shown only above a minimum group size.
+  </div></details>
+
+  <details><summary>A user's choice is never overwritten silently</summary><div class="body">
+    Every profile value records its source: <code>onboarding</code>, <code>learned</code> or <code>user</code>. Learning may adjust its own guesses, shown with undo. A value the user set changes only after asking.
+  </div></details>
+
+  <details><summary>Moodle conflicts have explicit rules</summary><div class="body">
+    A deadline moved <b>earlier</b> wins, with an alert and a re-planned suggestion. One moved <b>later</b> keeps the student's date and shows a badge. A removed assignment is marked, never deleted.
+  </div></details>
+</div></section>
+
+<section id="architecture"><div class="wrap">
+  <h2>Architecture</h2>
+  <p class="sub">Layered (hexagonal) TypeScript monorepo. Dependencies point inward only, so the logic doesn't care whether it runs in a browser, a phone app or a server, or which LLM provider is behind the gateway.</p>
+  <div class="layers">
+    <div class="layer"><code>apps/web</code><span>User interface (web → PWA → app stores, same logic)</span></div>
+    <div class="arrow">↓ depends on</div>
+    <div class="layer"><code>application</code><span>Use cases that connect logic to the outside world through ports</span></div>
+    <div class="arrow">↓</div>
+    <div class="layer core"><code>core</code><span>Pure functions: scheduling, learning, Moodle import. No network, no storage, no clock. Fully unit-tested.</span></div>
+    <div class="arrow">↓</div>
+    <div class="layer"><code>contracts</code><span>Zod schemas: one source for TypeScript types, runtime validation and the JSON Schema sent to the LLM</span></div>
+  </div>
+  <p class="note">Adapters (<code>infra-client</code>: offline storage and sync) and the server (Supabase: Postgres, Auth, Edge Functions) implement the ports from <code>contracts</code>.</p>
+</div></section>
+
+<section id="privacy"><div class="wrap">
+  <h2>Privacy by design</h2>
+  <p class="sub">Behavior data, a personal Moodle link and free text are sensitive. Protection is part of the architecture, not added at the end.</p>
+  <div class="grid g2">
+    <div class="card"><h3>The model has no memory</h3><p>What Luzli remembers is a few structured items in our database, from an allowed list. The student can see, edit and delete every one.</p></div>
+    <div class="card"><h3>Use, don't keep</h3><p>A brain dump is used in full to help right now. Only structured results are saved.</p></div>
+    <div class="card"><h3>Redact before, check after</h3><p>Personal details become placeholders before an LLM call. Replies are schema-validated and checked for identifiers and shaming language.</p></div>
+    <div class="card"><h3>Server-side secrets, row-level security</h3><p>Keys never reach the browser. Each student can only reach their own rows. Export and delete are built in.</p></div>
+  </div>
+</div></section>
+
+<section id="process"><div class="wrap">
+  <h2>How I work</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Decide, then code</h3><p>Problem → options → critique → decision, written down. Rejected designs are documented too.</p></div>
+    <div class="card"><h3>Tests first</h3><p>A failing test defines the behavior, then the code makes it pass. Product rules are pinned by tests.</p></div>
+    <div class="card"><h3>AI as a tool, not the author</h3><p>I use AI assistants to move faster, but every design choice here is mine, and I can explain and defend each one.</p></div>
+  </div>
+  <h3 style="margin-top:36px">Roadmap</h3>
+  <ul class="road">
+    <li class="done">✓ Monorepo and layer boundaries</li>
+    <li class="done">✓ Domain contracts and mock data</li>
+    <li class="done">✓ Privacy and LLM agent design</li>
+    <li class="done">✓ Learning model: time, effort, accuracy</li>
+    <li class="todo">○ Core logic: onboarding profile, learning, time-budget scheduler</li>
+    <li class="todo">○ Clickable prototype and user testing</li>
+    <li class="todo">○ Server: LLM gateway, Moodle sync</li>
+    <li class="todo">○ Exam-period planning; long-term goals</li>
+  </ul>
+</div></section>
+
+<footer><div class="wrap">
+  Luzli is built by a team of four students. The product code is private; full source available on request.
+</div></footer>
+
+<script>
+  // tabs
+  document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected','false'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+    b.setAttribute('aria-selected','true'); document.getElementById(b.dataset.tab).classList.add('on');
+  }));
+  // quadrants
+  document.querySelectorAll('.q').forEach(q=>{
+    const t=()=>q.classList.toggle('open');
+    q.addEventListener('click',t); q.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t();}});
+  });
+  // playground: simplified illustration of the prediction rules
+  const ids=['e1','e2','e3'], MAX=10;
+  const fmt=h=>(Math.round(h*2)/2).toString().replace(/\.0$/,'')+'h';
+  function predict(y){
+    const x=[1,2,3], mx=2, my=(y[0]+y[1]+y[2])/3;
+    let sxy=0,sxx=0; for(let i=0;i<3;i++){sxy+=(x[i]-mx)*(y[i]-my);sxx+=(x[i]-mx)**2;}
+    const slope=sxy/sxx, b=my-slope*mx;
+    let ssr=0,sst=0; for(let i=0;i<3;i++){ssr+=(y[i]-(b+slope*x[i]))**2;sst+=(y[i]-my)**2;}
+    const r2= sst===0?1:1-ssr/sst;
+    const sorted=[...y].sort((a,b)=>a-b), median=sorted[1], spread=sorted[2]-sorted[0];
+    if(sst===0) return {est:my,lo:my*0.9,hi:my*1.15,why:'Steady history, so a narrow range. Luzli is confident.'};
+    if(r2>=0.8 && Math.abs(slope)>=0.25){
+      const est=Math.min(Math.max(b+slope*4,0.5),sorted[2]*1.6);
+      return {est,lo:est-0.5,hi:est+0.75+spread*0.15,why:`A clear trend (≈${slope>0?'+':''}${slope.toFixed(1)}h per exercise), so Luzli follows it, with a cap.`};
+    }
+    return {est:median,lo:sorted[0],hi:sorted[2]+0.5,why:'No reliable pattern. Luzli uses the median, keeps a wide range and reserves by the upper end. A check after the first session narrows it.'};
+  }
+  function draw(){
+    const y=ids.map(i=>+document.getElementById(i).value);
+    ids.forEach((i,k)=>document.getElementById('o'+(k+1)).textContent=fmt(y[k]));
+    const r=predict(y), lo=Math.max(0,r.lo), hi=Math.min(MAX,r.hi);
+    document.getElementById('est').textContent=`${fmt(r.est)}  (${fmt(lo)}–${fmt(hi)})`;
+    document.getElementById('why').textContent=r.why;
+    const rg=document.getElementById('rg'); rg.style.left=(lo/MAX*100)+'%'; rg.style.width=((hi-lo)/MAX*100)+'%';
+    document.getElementById('pt').style.left=`calc(${Math.min(r.est,MAX)/MAX*100}% - 1px)`;
+  }
+  ids.forEach(i=>document.getElementById(i).addEventListener('input',draw));
+  document.querySelectorAll('.presets button').forEach(b=>b.addEventListener('click',()=>{
+    b.dataset.p.split(',').forEach((v,k)=>document.getElementById(ids[k]).value=v); draw();
+  }));
+  draw();
+</script>
+</body>
+</html>

@@ -2,9 +2,11 @@
 
 > Case study of a student planning app I'm building with a team of four.
 > The product code is in a private repository; this page shows the problem, the architecture and my part in it.
+>
+> 🌐 **Interactive version:** [dvorir.github.io/luzli-showcase](https://dvorir.github.io/luzli-showcase/), with the design journey, decision records and a prediction playground.
 
 **My role:** logic, LLM integration and server (architecture, domain model, scheduling and learning logic).
-**Status:** in development. Contracts and architecture are in place; core logic is next.
+**Status:** in development. Contracts, architecture, privacy design and the learning model are done; core logic is next.
 
 ## The problem
 
@@ -55,6 +57,31 @@ flowchart LR
 - **Secrets stay server-side.** The LLM key lives only in an Edge Function gateway. The Moodle calendar token is encrypted at rest and protected against SSRF.
 - **Guest first.** Users start with an anonymous session and attach an email later, on the same identity.
 
+## Designing how Luzli learns
+
+The hardest question was how to predict how long a task will take, and how hard it will be, *for this student*. I iterated through several designs before settling on a simple one.
+
+**Where it started and why it changed**
+
+1. *Fixed task categories* (reading, writing, coding…). These were too rigid. Real assignments mix several kinds of work.
+2. *Several dimensions per task.* This was flexible, but had too many definitions and needed an LLM call for every task.
+3. **Final: learn from the student's own history.** Most assignments recur ("Exercise 4" looks like "Exercise 3"). So each task belongs to a *family* inside a course, and Luzli predicts from how that family went for this student before.
+
+**Key ideas in the final design**
+
+- **Time and effort are learned separately.** A long probability exercise can be light; a short data-structures proof can be exhausting. Time decides *how much* to reserve. Effort decides *when and how*: peak hours, shorter sessions, and never two heavy tasks on one day.
+- **Fallback levels for cold start.** Family → work type → course → everything → neutral default, blended gradually as data grows.
+- **Ranges, not single numbers.** The buffer before a deadline comes from the uncertainty in the student's own history, not from a fixed "+30%".
+- **Trend only when it is real.** If assignments get harder through a course, the trend is used. If the pattern is noisy, Luzli falls back to the median and a wide range instead of overfitting a handful of points.
+- **Rules first, LLM last.** Families come from title clean-up and simple rules. The LLM classifies only a family it has never seen, once per family. That is roughly 0–15 calls a semester instead of hundreds, so predictions are instant, cheap, work offline and are easy to explain ("4 hours, because Exercise 3 took you 4").
+
+## Privacy by design for the LLM
+
+- **The model has no memory of its own.** What Luzli remembers is a small set of structured items in our database, from an allowed list of categories. The student can see, edit and delete each one. Health, diagnosis and family details are never stored.
+- **Use, don't keep.** A free-text brain dump can be used in full to help *right now*, but only structured results are saved.
+- **Redact before, check after.** Personal details are replaced with placeholders before a call and restored after it. The model's reply is validated against a schema and checked for identifiers and shaming language before the student sees it.
+- **Row-level security, server-only secrets, export and delete.** These are part of the architecture, not added later.
+
 ## A taste of the code
 
 A profile value that remembers where it came from, so learning knows what it may change:
@@ -100,16 +127,20 @@ TypeScript (strict) · pnpm workspaces · Zod · Vitest · Supabase (Postgres, A
 ## How the team works
 
 - A team of four: two developers (logic and design) and two on business and research.
-- One branch per step and a pull request for every change. Changes to the shared contracts need approval from both developers (CODEOWNERS).
+- One branch per step and a pull request for every change. I own the architecture and approve contract changes; the designer is notified of every change automatically (CODEOWNERS).
+- Design decisions are written down before code: problem, options, critique, decision.
 - Tests are written first for core logic. Lint and tests run before every PR.
 
 ## Roadmap
 
 - [x] Monorepo and layer boundaries
 - [x] Domain contracts and mock data
+- [x] Privacy and LLM agent design
+- [x] Learning model design (time, effort, accuracy)
 - [ ] Core logic: onboarding profile, work methods, Moodle import, scheduler, learning
 - [ ] Clickable prototype and user testing
 - [ ] Server: LLM gateway, Moodle sync
+- [ ] Time-budget scheduling: fixed, protected and flexible time
 - [ ] Exam-period planning and long-term goals
 
 ---
