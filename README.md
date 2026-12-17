@@ -5,7 +5,8 @@
 <p align="center">
   <a href="https://dvorir.github.io/luzli-showcase/"><b>🌐 Interactive case study</b></a> ·
   <a href="https://dvorir.github.io/luzli-showcase/he.html"><b>🇮🇱 גרסה בעברית</b></a> ·
-  <a href="https://dvorir.github.io/luzli-showcase/#playground"><b>🎛️ Prediction playground</b></a>
+  <a href="https://dvorir.github.io/luzli-showcase/#playground"><b>🎛️ Prediction playground</b></a> ·
+  <a href="https://www.linkedin.com/in/dvori-rosenzweig-235045320"><b>💼 LinkedIn</b></a>
 </p>
 
 <p align="center">

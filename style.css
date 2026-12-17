@@ -180,3 +180,11 @@ footer{padding:56px 0 90px;color:var(--muted);font-size:15px;border-top:1px soli
 
 /* small screens: keep the brand and the language switch, hide section links */
 @media (max-width:860px){ nav a:not(.lang):not(.brand){display:none} }
+
+nav .li{display:inline-flex;align-items:center;gap:6px;color:var(--ink);font-weight:600}
+nav .li svg{color:#0a66c2}
+@media (prefers-color-scheme: dark){ nav .li svg{color:#70b5f9} }
+@media (max-width:860px){ nav a.li{display:inline-flex} nav a.li span{display:none} }
+footer .cta{font-size:17px;color:var(--ink);margin:0 0 18px}
+footer .cta a{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--accent);text-decoration:none;border:1px solid var(--line);background:var(--surface);padding:6px 14px;border-radius:999px;margin-inline-start:6px}
+footer .cta a:hover{border-color:var(--accent)}
