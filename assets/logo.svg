@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Luzli logo">
+  <!-- Luzli mark: a clock that grows into leaves (time + growth). Vector recreation of the team's brand board. -->
+  <!-- lower half: leaves filling the clock -->
+  <path d="M10 52 A40 40 0 0 0 50 92 C49 75 38 58 10 52 Z" fill="#82a06e"/>
+  <path d="M90 52 A40 40 0 0 1 50 92 C51 75 62 58 90 52 Z" fill="#efc4b6"/>
+  <path d="M50 92 C33 82 30 63 50 54 C70 63 67 82 50 92 Z" fill="#dfcba9"/>
+  <!-- open ring: the clock face -->
+  <path d="M14.5 66 A39 39 0 0 1 70 16.5" fill="none" stroke="#adc8e0" stroke-width="10.5" stroke-linecap="round"/>
+  <!-- petal -->
+  <ellipse cx="77" cy="28" rx="12" ry="9.5" transform="rotate(-30 77 28)" fill="#dfcba9"/>
+  <!-- hands -->
+  <line x1="50" y1="43" x2="50" y2="21" stroke="#8fb0cd" stroke-width="5" stroke-linecap="round"/>
+  <line x1="50" y1="43" x2="65" y2="56" stroke="#9c9a6c" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="50" cy="43" r="7.5" fill="#dfcba9"/>
+</svg>

@@ -13,8 +13,8 @@
   <img alt="Zod" src="https://img.shields.io/badge/Zod-contracts-3E67B1?logo=zod&logoColor=white">
   <img alt="Vitest" src="https://img.shields.io/badge/Vitest-tests%20first-6E9F18?logo=vitest&logoColor=white">
   <img alt="Supabase" src="https://img.shields.io/badge/Supabase-Postgres%20%2B%20Edge-3FCF8E?logo=supabase&logoColor=white">
-  <img alt="Architecture" src="https://img.shields.io/badge/architecture-hexagonal-8B5CF6">
-  <img alt="Status" src="https://img.shields.io/badge/status-design%20phase-EC6A4C">
+  <img alt="Architecture" src="https://img.shields.io/badge/architecture-hexagonal-82A06E">
+  <img alt="Status" src="https://img.shields.io/badge/status-design%20phase-D48B74">
 </p>
 
 # Luzli: a schedule that adapts to you

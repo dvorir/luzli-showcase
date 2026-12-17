@@ -1,16 +1,19 @@
 /* Luzli case study — shared styles for index.html (en) and he.html (he, RTL) */
 :root{
-  --bg:#fbfaf8; --surface:#ffffff; --ink:#161b2e; --muted:#5b6478; --line:#e9e5dd;
-  --accent:#4f46e5; --accent-2:#ec6a4c; --accent-3:#14a38b;
-  --accent-soft:#eef0ff; --calm:#0f8a74; --calm-soft:#e3f5f0; --warm:#c2512f; --warm-soft:#fdeee8;
-  --radius:18px; --shadow:0 1px 2px rgba(22,27,46,.05),0 10px 30px rgba(22,27,46,.07);
-  --grad:linear-gradient(120deg,var(--accent) 0%,#8b5cf6 45%,var(--accent-2) 100%);
+  /* brand palette from the Luzli brand board: sage green, sky blue, sand, blush, cream */
+  --bg:#fbf8ef; --surface:#ffffff; --ink:#34402f; --muted:#69735f; --line:#ebe4d3;
+  --accent:#5f7f4d; --accent-2:#d48b74; --accent-3:#6f9cc4;
+  --accent-soft:#edf3e6; --calm:#557544; --calm-soft:#e6efdd; --warm:#b5644c; --warm-soft:#f8e5dd;
+  --sand:#dfcba9; --sky:#adc8e0; --blush:#efc4b6; --sage:#82a06e;
+  --radius:18px; --shadow:0 1px 2px rgba(52,64,47,.05),0 10px 30px rgba(52,64,47,.08);
+  --grad:linear-gradient(120deg,#5f7f4d 0%,#6f9cc4 55%,#d48b74 100%);
 }
 @media (prefers-color-scheme: dark){
-  :root{ --bg:#0e1118; --surface:#161b26; --ink:#eef1f7; --muted:#a2abbd; --line:#262d3b;
-    --accent:#8b8cff; --accent-2:#ff8a6b; --accent-3:#4fd1b5;
-    --accent-soft:#1f2343; --calm:#5fd3b9; --calm-soft:#14302a; --warm:#ff9f7f; --warm-soft:#36231c;
-    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35); }
+  :root{ --bg:#121811; --surface:#1a2219; --ink:#eef0e6; --muted:#a9b3a0; --line:#2b3629;
+    --accent:#a9c79a; --accent-2:#f0b3a2; --accent-3:#a9c6e0;
+    --accent-soft:#232f20; --calm:#a9c79a; --calm-soft:#203020; --warm:#f0b3a2; --warm-soft:#382723;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);
+    --grad:linear-gradient(120deg,#a9c79a 0%,#a9c6e0 55%,#f0b3a2 100%); }
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -24,7 +27,8 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;bac
 nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;gap:22px;align-items:center;height:60px;overflow-x:auto;white-space:nowrap}
 nav .brand{margin-inline-end:auto;font-weight:800;font-size:19px;display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
-nav .brand i{width:22px;height:22px;border-radius:7px;background:var(--grad);display:inline-block}
+nav .brand img{width:30px;height:30px;display:block}
+nav .brand span{font-family:"Nunito","Rubik",sans-serif;font-weight:800;font-size:24px;letter-spacing:-.3px;color:var(--ink)}
 nav a{color:var(--muted);text-decoration:none;font-size:15px}
 nav a:hover{color:var(--ink)}
 nav .lang{border:1px solid var(--line);border-radius:999px;padding:3px 12px;color:var(--ink);font-weight:600}
@@ -32,14 +36,15 @@ nav .lang{border:1px solid var(--line);border-radius:999px;padding:3px 12px;colo
 /* hero */
 header{position:relative;overflow:hidden;padding:84px 0 64px}
 header::before{content:"";position:absolute;inset:-30% -10% auto -10%;height:640px;z-index:-1;
-  background:radial-gradient(40% 50% at 15% 30%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%),
-             radial-gradient(35% 45% at 85% 20%,color-mix(in srgb,var(--accent-2) 20%,transparent),transparent 70%),
-             radial-gradient(30% 40% at 60% 80%,color-mix(in srgb,var(--accent-3) 16%,transparent),transparent 70%)}
+  background:radial-gradient(40% 50% at 15% 30%,color-mix(in srgb,var(--sage) 28%,transparent),transparent 70%),
+             radial-gradient(35% 45% at 85% 20%,color-mix(in srgb,var(--blush) 40%,transparent),transparent 70%),
+             radial-gradient(30% 40% at 60% 80%,color-mix(in srgb,var(--sky) 40%,transparent),transparent 70%)}
 .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
 @media (max-width:860px){.hero{grid-template-columns:1fr}}
 .tag{display:inline-flex;align-items:center;gap:8px;font-size:13px;padding:5px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--muted);font-weight:600;box-shadow:var(--shadow)}
-.tag .dot{width:8px;height:8px;border-radius:50%;background:var(--accent-2);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent-2) 25%,transparent)}
-h1{font-size:clamp(38px,5.6vw,62px);line-height:1.05;margin:20px 0 18px;letter-spacing:-1.5px;font-weight:800}
+.tag img{width:18px;height:18px}
+h1{font-family:"Nunito","Inter",sans-serif;font-size:clamp(38px,5.6vw,62px);line-height:1.05;margin:20px 0 18px;letter-spacing:-1.5px;font-weight:800}
+[dir=rtl] h1,[dir=rtl] h2{font-family:"Rubik",sans-serif}
 [dir=rtl] h1{letter-spacing:-.5px;line-height:1.15}
 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .lead{font-size:20px;color:var(--muted);max-width:600px;margin:0}
@@ -48,7 +53,7 @@ h1{font-size:clamp(38px,5.6vw,62px);line-height:1.05;margin:20px 0 18px;letter-s
 .meta strong{color:var(--ink)}
 
 /* hero illustration: a "Now" card */
-.mock{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 30px 60px -20px rgba(40,40,90,.28);transform:rotate(-1.5deg)}
+.mock{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 30px 60px -20px rgba(52,64,47,.28);transform:rotate(-1.5deg)}
 [dir=rtl] .mock{transform:rotate(1.5deg)}
 .mock .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .mock .top b{font-size:18px}
@@ -58,7 +63,7 @@ h1{font-size:clamp(38px,5.6vw,62px);line-height:1.05;margin:20px 0 18px;letter-s
 .task b{display:block;font-size:15px}
 .task small{color:var(--muted);font-size:12px}
 .pill{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap}
-.p-heavy{background:var(--warm-soft);color:var(--warm)} .p-light{background:var(--calm-soft);color:var(--calm)} .p-life{background:var(--accent-soft);color:var(--accent)}
+.p-heavy{background:var(--warm-soft);color:var(--warm)} .p-light{background:color-mix(in srgb,var(--accent-3) 18%,transparent);color:var(--accent-3)} .p-life{background:var(--accent-soft);color:var(--accent)}
 .mock .why{margin-top:12px;font-size:13px;color:var(--muted);padding:10px 12px;border-radius:12px;background:var(--accent-soft)}
 .mock .caption{position:absolute;bottom:-28px;inset-inline-start:8px;font-size:12px;color:var(--muted)}
 
@@ -74,7 +79,7 @@ section{padding:80px 0;border-top:1px solid var(--line)}
 section.alt{background:color-mix(in srgb,var(--surface) 55%,var(--bg))}
 .eyebrow{display:inline-block;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
 [dir=rtl] .eyebrow{letter-spacing:0}
-h2{font-size:clamp(28px,3.6vw,38px);margin:0 0 10px;letter-spacing:-.6px;line-height:1.15}
+h2{font-family:"Nunito","Inter",sans-serif;font-size:clamp(28px,3.6vw,38px);margin:0 0 10px;letter-spacing:-.6px;line-height:1.15}
 h3{font-size:19px;margin:0 0 6px}
 .sub{color:var(--muted);margin:0 0 32px;max-width:720px;font-size:18px}
 .grid{display:grid;gap:18px}
