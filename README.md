@@ -1,12 +1,44 @@
-# Luzli — a schedule that adapts to you
+<p align="center">
+  <a href="https://dvorir.github.io/luzli-showcase/"><img src="assets/banner.svg" alt="Luzli — a planner that learns the student" width="100%"></a>
+</p>
+
+<p align="center">
+  <a href="https://dvorir.github.io/luzli-showcase/"><b>🌐 Interactive case study</b></a> ·
+  <a href="https://dvorir.github.io/luzli-showcase/he.html"><b>🇮🇱 גרסה בעברית</b></a> ·
+  <a href="https://dvorir.github.io/luzli-showcase/#playground"><b>🎛️ Prediction playground</b></a>
+</p>
+
+<p align="center">
+  <img alt="TypeScript strict" src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white">
+  <img alt="Zod" src="https://img.shields.io/badge/Zod-contracts-3E67B1?logo=zod&logoColor=white">
+  <img alt="Vitest" src="https://img.shields.io/badge/Vitest-tests%20first-6E9F18?logo=vitest&logoColor=white">
+  <img alt="Supabase" src="https://img.shields.io/badge/Supabase-Postgres%20%2B%20Edge-3FCF8E?logo=supabase&logoColor=white">
+  <img alt="Architecture" src="https://img.shields.io/badge/architecture-hexagonal-8B5CF6">
+  <img alt="Status" src="https://img.shields.io/badge/status-design%20phase-EC6A4C">
+</p>
+
+# Luzli: a schedule that adapts to you
 
 > Case study of a student planning app I'm building with a team of four.
-> The product code is in a private repository; this page shows the problem, the architecture and my part in it.
->
-> 🌐 **Interactive version:** [dvorir.github.io/luzli-showcase](https://dvorir.github.io/luzli-showcase/), with the design journey, decision records and a prediction playground. [גרסה בעברית](https://dvorir.github.io/luzli-showcase/he.html)
+> The product code is in a private repository; this page shows the problem, the thinking and my part in it.
 
-**My role:** logic, LLM integration and server (architecture, domain model, scheduling and learning logic).
-**Status:** in development. Contracts, architecture, privacy design and the learning model are done; core logic is next.
+**My role:** architecture, domain logic, LLM integration and server.
+
+## At a glance
+
+| | |
+|---|---|
+| 🧭 **Design journey** | 3 designs explored, 2 rejected with documented reasons, 1 chosen |
+| 🧠 **What it learns** | *Time* and *effort* per student, separately. Difficulty isn't time. |
+| 💸 **LLM cost** | About 15 calls a semester instead of hundreds: rules first, LLM last |
+| 🎯 **Deadline buffer** | From the student's own uncertainty, never a fixed "+30%" |
+| 🔒 **Privacy** | The model has no memory; redact before, validate after; RLS everywhere |
+| 🧪 **Process** | Decision records before code, tests before implementation |
+
+<p align="center">
+  <a href="https://dvorir.github.io/luzli-showcase/"><img src="assets/hero.jpg" alt="The interactive case-study site" width="720"></a>
+  <br><sub>The interactive case study: design journey, decision records and a playground you can try.</sub>
+</p>
 
 ## The problem
 

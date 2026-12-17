@@ -6,104 +6,14 @@
 <title>Luzli — designing a planner that learns the student</title>
 <link rel="alternate" hreflang="he" href="he.html">
 <meta name="description" content="Case study: the architecture and design decisions behind Luzli, a student planning app that learns each student's pace and effort.">
-<style>
-  :root{
-    --bg:#fbfaf7; --surface:#ffffff; --ink:#1d2330; --muted:#5d6675; --line:#e7e3da;
-    --accent:#3d5afe; --accent-soft:#eef1ff; --calm:#2e7d6b; --calm-soft:#e7f4f0; --warm:#b4532a; --warm-soft:#fbeee7;
-    --radius:14px; --shadow:0 1px 2px rgba(20,25,40,.05),0 6px 24px rgba(20,25,40,.06);
-  }
-  @media (prefers-color-scheme: dark){
-    :root{ --bg:#12151c; --surface:#1a1f29; --ink:#e9ecf2; --muted:#a3abba; --line:#2a303c;
-      --accent:#8c9eff; --accent-soft:#232a45; --calm:#6cc5ad; --calm-soft:#1c2f2b; --warm:#f0a07a; --warm-soft:#33241d; }
-  }
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
-  a{color:var(--accent)}
-  .wrap{max-width:920px;margin:0 auto;padding:0 24px}
-  nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-  nav .wrap{display:flex;gap:20px;align-items:center;height:56px;overflow-x:auto;white-space:nowrap}
-  nav b{margin-inline-end:auto;letter-spacing:.2px}
-  nav .lang{border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--ink)}
-  nav a{color:var(--muted);text-decoration:none;font-size:15px}
-  nav a:hover{color:var(--ink)}
-  header{padding:72px 0 40px}
-  .tag{display:inline-block;font-size:13px;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600}
-  h1{font-size:clamp(34px,5vw,52px);line-height:1.1;margin:16px 0 16px;letter-spacing:-.5px}
-  h2{font-size:30px;margin:0 0 8px;letter-spacing:-.3px}
-  h3{font-size:19px;margin:0 0 6px}
-  .lead{font-size:20px;color:var(--muted);max-width:720px}
-  .meta{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:24px;color:var(--muted);font-size:15px}
-  .meta strong{color:var(--ink)}
-  section{padding:56px 0;border-top:1px solid var(--line)}
-  .sub{color:var(--muted);margin:0 0 28px;max-width:700px}
-  .grid{display:grid;gap:16px}
-  .g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
-  .g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
-  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow)}
-  .card p{margin:6px 0 0;color:var(--muted)}
-  .chips{display:flex;flex-wrap:wrap;gap:8px}
-  .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:15px}
-  /* journey */
-  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-  .tabs button{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 16px;cursor:pointer}
-  .tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-  .panel{display:none}
-  .panel.on{display:block}
-  .verdict{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:10px}
-  .no{background:var(--warm-soft);color:var(--warm)} .yes{background:var(--calm-soft);color:var(--calm)}
-  .kv{display:grid;grid-template-columns:130px 1fr;gap:6px 16px;margin-top:12px;font-size:16px}
-  .kv dt{color:var(--muted)} .kv dd{margin:0}
-  /* playground */
-  .play{display:grid;grid-template-columns:minmax(260px,1fr) minmax(260px,1.2fr);gap:20px}
-  @media (max-width:720px){.play{grid-template-columns:1fr}}
-  label.row{display:grid;grid-template-columns:110px 1fr 54px;align-items:center;gap:10px;margin:10px 0;font-size:15px}
-  input[type=range]{width:100%;accent-color:var(--accent)}
-  .out{font-variant-numeric:tabular-nums;text-align:end;font-weight:600}
-  .result .big{font-size:34px;font-weight:700;letter-spacing:-.5px}
-  .result .why{color:var(--muted);font-size:15px;margin-top:6px}
-  .bar{position:relative;height:38px;margin:18px 0 6px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
-  .bar .range{position:absolute;top:8px;bottom:8px;background:var(--accent-soft);border:1px solid var(--accent);border-radius:6px}
-  .bar .pt{position:absolute;top:4px;bottom:4px;width:3px;background:var(--accent);border-radius:2px}
-  .axis{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
-  .presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-  .presets button{font:inherit;font-size:13px;border:1px dashed var(--line);background:none;color:var(--muted);border-radius:8px;padding:4px 10px;cursor:pointer}
-  .presets button:hover{color:var(--ink);border-color:var(--muted)}
-  .note{font-size:13px;color:var(--muted);margin-top:10px}
-  /* quadrant */
-  .quad{display:grid;grid-template-columns:28px 1fr;gap:8px}
-  .qgrid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px;min-height:300px}
-  .q{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface);cursor:pointer;transition:transform .15s,border-color .15s}
-  .q:hover,.q:focus{transform:translateY(-2px);border-color:var(--accent);outline:none}
-  .q small{color:var(--muted);display:block}
-  .q .plan{display:none;margin-top:8px;font-size:14px;color:var(--calm)}
-  .q.open .plan{display:block}
-  .ylab{writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;color:var(--muted);font-size:13px}
-  .xlab{grid-column:2;text-align:center;color:var(--muted);font-size:13px}
-  /* layers */
-  .layers{display:flex;flex-direction:column;gap:10px}
-  .layer{display:grid;grid-template-columns:170px 1fr;gap:16px;align-items:center;padding:14px 18px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
-  .layer code{font-weight:700}
-  .layer.core{border-color:var(--accent);background:var(--accent-soft)}
-  .arrow{text-align:center;color:var(--muted);font-size:13px}
-  /* decisions */
-  details{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:0 20px}
-  summary{cursor:pointer;padding:16px 0;font-weight:600;list-style:none}
-  summary::-webkit-details-marker{display:none}
-  summary::before{content:"＋";color:var(--muted);margin-inline-end:10px}
-  details[open] summary::before{content:"－"}
-  details .body{padding:0 0 18px;color:var(--muted)}
-  details .body b{color:var(--ink)}
-  .road li{margin:6px 0}
-  .done{color:var(--calm)} .todo{color:var(--muted)}
-  footer{padding:48px 0 80px;color:var(--muted);font-size:15px;border-top:1px solid var(--line)}
-  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em}
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <nav><div class="wrap">
-  <b>Luzli</b>
+  <a class="brand" href="#"><i></i>Luzli</a>
   <a href="#problem">Problem</a>
   <a href="#journey">Design journey</a>
   <a href="#playground">Playground</a>
@@ -115,23 +25,36 @@
 </div></nav>
 
 <header><div class="wrap">
-  <span class="tag">Case study · design phase</span>
-  <h1>Designing a planner that learns the student</h1>
+  <div class="hero"><div>
+  <span class="tag"><span class="dot"></span>Case study · design phase</span>
+  <h1>Designing a planner that <span class="grad">learns the student</span></h1>
   <p class="lead">Luzli helps students balance study, work and life. It pulls assignments from Moodle, schedules them into real free time, and learns how long, and how hard, each kind of task is <em>for this student</em>.</p>
   <div class="meta">
     <span><strong>My role:</strong> architecture, domain logic, LLM integration, server</span>
     <span><strong>Team:</strong> 4 (2 developers, 2 business &amp; research)</span>
     <span><strong>Status:</strong> architecture and design decisions done; no prototype yet</span>
   </div>
+  </div>
+  <div class="mock" aria-label="Illustration of the Now view">
+      <div class="top"><b>Now</b><small>Tue · 3 of max 5</small></div>
+      <div class="task"><span class="c" style="background:var(--accent-2)"></span><div><b>Data structures · Exercise 4</b><small>09:00–09:45 · your peak hours</small></div><span class="pill p-heavy">heavy</span></div>
+      <div class="task"><span class="c" style="background:var(--accent-3)"></span><div><b>Probability · problem set</b><small>14:00–15:30</small></div><span class="pill p-light">light</span></div>
+      <div class="task"><span class="c" style="background:var(--accent)"></span><div><b>Dinner with friends</b><small>20:00 · protected</small></div><span class="pill p-life">life</span></div>
+      <div class="why">💡 Estimated 3.5–5h, because Exercise 3 took you 4h.</div>
+      <span class="caption">Illustration of the idea, not the final UI</span>
+    </div>
+  </div>
+  <div class="stats"><div class="stat"><b>3 → 1</b><span>designs explored, one chosen</span></div><div class="stat"><b>≈15</b><span>LLM calls a semester, not hundreds</span></div><div class="stat"><b>2</b><span>things learned per task: time and effort</span></div><div class="stat"><b>0</b><span>fixed "+30%" buffers</span></div></div>
 </div></header>
 
-<section id="problem"><div class="wrap">
+<section id="problem" class="reveal"><div class="wrap">
+  <span class="eyebrow">01 · Problem</span>
   <h2>The problem</h2>
   <p class="sub">Planning apps are easy to download and easy to abandon. On average only about 4% of productivity-app users are still active after 30 days.</p>
   <div class="grid g3">
-    <div class="card"><h3>Lists, not decisions</h3><p>Most tools record tasks but don't help decide what to do now, or when.</p></div>
-    <div class="card"><h3>Life gets squeezed</h3><p>Rest and friends are the first things to go when deadlines pile up.</p></div>
-    <div class="card"><h3>One size fits nobody</h3><p>The same assignment takes different time, and different effort, for different students.</p></div>
+    <div class="card"><div class="ic">📋</div><h3>Lists, not decisions</h3><p>Most tools record tasks but don't help decide what to do now, or when.</p></div>
+    <div class="card"><div class="ic">🌿</div><h3>Life gets squeezed</h3><p>Rest and friends are the first things to go when deadlines pile up.</p></div>
+    <div class="card"><div class="ic">🧩</div><h3>One size fits nobody</h3><p>The same assignment takes different time, and different effort, for different students.</p></div>
   </div>
   <h3 style="margin-top:32px">Lines the product never crosses</h3>
   <div class="chips" style="margin-top:12px">
@@ -144,13 +67,14 @@
   </div>
 </div></section>
 
-<section id="journey"><div class="wrap">
+<section id="journey" class="reveal alt"><div class="wrap">
+  <span class="eyebrow">02 · Design journey</span>
   <h2>Design journey: predicting time and effort</h2>
   <p class="sub">The core question: how long will this task take this student, and how hard will it be? I went through three designs. Two were rejected, and each rejection taught something.</p>
   <div class="tabs" role="tablist">
-    <button role="tab" aria-selected="true" data-tab="j1">1 · Fixed categories</button>
-    <button role="tab" aria-selected="false" data-tab="j2">2 · Task dimensions</button>
-    <button role="tab" aria-selected="false" data-tab="j3">3 · Learn from history</button>
+    <button role="tab" aria-selected="true" data-tab="j1"><span class="n">1</span>Fixed categories</button>
+    <button role="tab" aria-selected="false" data-tab="j2"><span class="n">2</span>Task dimensions</button>
+    <button role="tab" aria-selected="false" data-tab="j3"><span class="n">3</span>Learn from history</button>
   </div>
   <div class="card panel on" id="j1">
     <span class="verdict no">Rejected</span>
@@ -181,22 +105,24 @@
   </div>
 </div></section>
 
-<section id="effort"><div class="wrap">
+<section id="effort" class="reveal"><div class="wrap">
+  <span class="eyebrow">03 · Insight</span>
   <h2>Time is not difficulty</h2>
   <p class="sub">A long probability exercise can be light. A short theory proof can be exhausting. So Luzli learns them separately, and they drive different decisions. Click a quadrant.</p>
   <div class="quad">
     <div class="ylab">Effort ↑</div>
     <div class="qgrid">
-      <div class="q" tabindex="0"><b>Short · heavy</b><small>e.g. a data-structures proof</small><div class="plan">→ Peak hours, a 45-minute session, never next to another heavy task.</div></div>
-      <div class="q" tabindex="0"><b>Long · heavy</b><small>e.g. a final project</small><div class="plan">→ Spread over several days, small first step, start early.</div></div>
-      <div class="q" tabindex="0"><b>Short · light</b><small>e.g. a reading quiz</small><div class="plan">→ Fits a gap between classes, even at low-energy times.</div></div>
-      <div class="q" tabindex="0"><b>Long · light</b><small>e.g. a long probability set</small><div class="plan">→ Longer blocks are fine, including evenings.</div></div>
+      <div class="q h" tabindex="0"><b>Short · heavy</b><small>e.g. a data-structures proof</small><div class="plan">→ Peak hours, a 45-minute session, never next to another heavy task.</div></div>
+      <div class="q h" tabindex="0"><b>Long · heavy</b><small>e.g. a final project</small><div class="plan">→ Spread over several days, small first step, start early.</div></div>
+      <div class="q l" tabindex="0"><b>Short · light</b><small>e.g. a reading quiz</small><div class="plan">→ Fits a gap between classes, even at low-energy times.</div></div>
+      <div class="q l" tabindex="0"><b>Long · light</b><small>e.g. a long probability set</small><div class="plan">→ Longer blocks are fine, including evenings.</div></div>
     </div>
     <div></div><div class="xlab">Time →</div>
   </div>
 </div></section>
 
-<section id="playground"><div class="wrap">
+<section id="playground" class="reveal alt"><div class="wrap">
+  <span class="eyebrow">04 · Try it</span>
   <h2>Playground: how a prediction is made</h2>
   <p class="sub">Move the hours a student spent on the last three exercises in a family and watch how the estimate for the next one changes. This is a simplified illustration of the logic, not the product.</p>
   <div class="card play">
@@ -221,7 +147,8 @@
   <p class="note">Rules shown: use a trend only when a straight line explains the history well; otherwise use the median. The range is the uncertainty, and the time reserved before the deadline follows the top of the range. There is no fixed "+30%".</p>
 </div></section>
 
-<section id="decisions"><div class="wrap">
+<section id="decisions" class="reveal"><div class="wrap">
+  <span class="eyebrow">05 · Decisions</span>
   <h2>Decision records</h2>
   <p class="sub">Each decision is written down before any code: the context, the options, the choice and its cost.</p>
 
@@ -259,7 +186,8 @@
   </div></details>
 </div></section>
 
-<section id="architecture"><div class="wrap">
+<section id="architecture" class="reveal alt"><div class="wrap">
+  <span class="eyebrow">06 · Architecture</span>
   <h2>Architecture</h2>
   <p class="sub">Layered (hexagonal) TypeScript monorepo. Dependencies point inward only, so the logic doesn't care whether it runs in a browser, a phone app or a server, or which LLM provider is behind the gateway.</p>
   <div class="layers">
@@ -274,23 +202,25 @@
   <p class="note">Adapters (<code>infra-client</code>: offline storage and sync) and the server (Supabase: Postgres, Auth, Edge Functions) implement the ports from <code>contracts</code>.</p>
 </div></section>
 
-<section id="privacy"><div class="wrap">
+<section id="privacy" class="reveal"><div class="wrap">
+  <span class="eyebrow">07 · Privacy</span>
   <h2>Privacy by design</h2>
   <p class="sub">Behavior data, a personal Moodle link and free text are sensitive. Protection is part of the architecture, not added at the end.</p>
   <div class="grid g2">
-    <div class="card"><h3>The model has no memory</h3><p>What Luzli remembers is a few structured items in our database, from an allowed list. The student can see, edit and delete every one.</p></div>
-    <div class="card"><h3>Use, don't keep</h3><p>A brain dump is used in full to help right now. Only structured results are saved.</p></div>
-    <div class="card"><h3>Redact before, check after</h3><p>Personal details become placeholders before an LLM call. Replies are schema-validated and checked for identifiers and shaming language.</p></div>
-    <div class="card"><h3>Server-side secrets, row-level security</h3><p>Keys never reach the browser. Each student can only reach their own rows. Export and delete are built in.</p></div>
+    <div class="card"><div class="ic">🧠</div><h3>The model has no memory</h3><p>What Luzli remembers is a few structured items in our database, from an allowed list. The student can see, edit and delete every one.</p></div>
+    <div class="card"><div class="ic">🔒</div><h3>Use, don't keep</h3><p>A brain dump is used in full to help right now. Only structured results are saved.</p></div>
+    <div class="card"><div class="ic">✂️</div><h3>Redact before, check after</h3><p>Personal details become placeholders before an LLM call. Replies are schema-validated and checked for identifiers and shaming language.</p></div>
+    <div class="card"><div class="ic">🗝️</div><h3>Server-side secrets, row-level security</h3><p>Keys never reach the browser. Each student can only reach their own rows. Export and delete are built in.</p></div>
   </div>
 </div></section>
 
-<section id="process"><div class="wrap">
+<section id="process" class="reveal alt"><div class="wrap">
+  <span class="eyebrow">08 · Process</span>
   <h2>How I work</h2>
   <div class="grid g3">
-    <div class="card"><h3>Decide, then code</h3><p>Problem → options → critique → decision, written down. Rejected designs are documented too.</p></div>
-    <div class="card"><h3>Tests first</h3><p>A failing test defines the behavior, then the code makes it pass. Product rules are pinned by tests.</p></div>
-    <div class="card"><h3>AI as a tool, not the author</h3><p>I use AI assistants to move faster, but every design choice here is mine, and I can explain and defend each one.</p></div>
+    <div class="card"><div class="ic">📝</div><h3>Decide, then code</h3><p>Problem → options → critique → decision, written down. Rejected designs are documented too.</p></div>
+    <div class="card"><div class="ic">🧪</div><h3>Tests first</h3><p>A failing test defines the behavior, then the code makes it pass. Product rules are pinned by tests.</p></div>
+    <div class="card"><div class="ic">🤝</div><h3>AI as a tool, not the author</h3><p>I use AI assistants to move faster, but every design choice here is mine, and I can explain and defend each one.</p></div>
   </div>
   <h3 style="margin-top:36px">Roadmap</h3>
   <ul class="road">
@@ -352,6 +282,9 @@
     b.dataset.p.split(',').forEach((v,k)=>document.getElementById(ids[k]).value=v); draw();
   }));
   draw();
+  // reveal on scroll
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 </script>
 </body>
 </html>

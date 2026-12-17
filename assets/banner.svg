@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="Luzli — a planner that learns the student">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0e1118"/>
+      <stop offset="1" stop-color="#1b1f35"/>
+    </linearGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8b8cff"/>
+      <stop offset=".5" stop-color="#b17cff"/>
+      <stop offset="1" stop-color="#ff8a6b"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx=".15" cy=".3" r=".5"><stop offset="0" stop-color="#4f46e5" stop-opacity=".45"/><stop offset="1" stop-color="#4f46e5" stop-opacity="0"/></radialGradient>
+    <radialGradient id="glow2" cx=".85" cy=".8" r=".45"><stop offset="0" stop-color="#ec6a4c" stop-opacity=".35"/><stop offset="1" stop-color="#ec6a4c" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1200" height="300" rx="24" fill="url(#bg)"/>
+  <rect width="1200" height="300" rx="24" fill="url(#glow1)"/>
+  <rect width="1200" height="300" rx="24" fill="url(#glow2)"/>
+  <rect x="64" y="70" width="40" height="40" rx="11" fill="url(#g)"/>
+  <text x="120" y="104" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="40" font-weight="800" fill="#eef1f7">Luzli</text>
+  <text x="64" y="172" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="36" font-weight="800" fill="url(#g)">A planner that learns the student</text>
+  <text x="64" y="214" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="20" fill="#a2abbd">Balances study, work and life · learns time and effort per student · privacy by design</text>
+  <g font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700">
+    <rect x="820" y="60" width="316" height="52" rx="14" fill="#161b26" stroke="#262d3b"/>
+    <rect x="836" y="74" width="8" height="24" rx="4" fill="#ff8a6b"/>
+    <text x="856" y="92" fill="#eef1f7">Data structures · Ex. 4</text>
+    <rect x="1050" y="74" width="70" height="24" rx="12" fill="#36231c"/><text x="1085" y="91" text-anchor="middle" fill="#ff9f7f" font-size="12">heavy</text>
+    <rect x="840" y="124" width="316" height="52" rx="14" fill="#161b26" stroke="#262d3b"/>
+    <rect x="856" y="138" width="8" height="24" rx="4" fill="#4fd1b5"/>
+    <text x="876" y="156" fill="#eef1f7">Probability · set</text>
+    <rect x="1070" y="138" width="70" height="24" rx="12" fill="#14302a"/><text x="1105" y="155" text-anchor="middle" fill="#5fd3b9" font-size="12">light</text>
+    <rect x="820" y="188" width="316" height="52" rx="14" fill="#161b26" stroke="#262d3b"/>
+    <rect x="836" y="202" width="8" height="24" rx="4" fill="#8b8cff"/>
+    <text x="856" y="220" fill="#eef1f7">Dinner with friends</text>
+    <rect x="1050" y="202" width="70" height="24" rx="12" fill="#1f2343"/><text x="1085" y="219" text-anchor="middle" fill="#8b8cff" font-size="12">life</text>
+  </g>
+</svg>
