@@ -3,7 +3,7 @@
 > Case study of a student planning app I'm building with a team of four.
 > The product code is in a private repository; this page shows the problem, the architecture and my part in it.
 >
-> 🌐 **Interactive version:** [dvorir.github.io/luzli-showcase](https://dvorir.github.io/luzli-showcase/), with the design journey, decision records and a prediction playground.
+> 🌐 **Interactive version:** [dvorir.github.io/luzli-showcase](https://dvorir.github.io/luzli-showcase/), with the design journey, decision records and a prediction playground. [גרסה בעברית](https://dvorir.github.io/luzli-showcase/he.html)
 
 **My role:** logic, LLM integration and server (architecture, domain model, scheduling and learning logic).
 **Status:** in development. Contracts, architecture, privacy design and the learning model are done; core logic is next.

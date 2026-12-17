@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luzli — מתכננים לו״ז שלומד את הסטודנטית</title>
+<meta name="description" content="מקרה בוחן: הארכיטקטורה וההחלטות העיצוביות מאחורי Luzli, אפליקציית תכנון לסטודנטים שלומדת את הקצב והמאמץ של כל סטודנטית.">
+<link rel="alternate" hreflang="en" href="index.html">
+<style>
+  :root{
+    --bg:#fbfaf7; --surface:#ffffff; --ink:#1d2330; --muted:#5d6675; --line:#e7e3da;
+    --accent:#3d5afe; --accent-soft:#eef1ff; --calm:#2e7d6b; --calm-soft:#e7f4f0; --warm:#b4532a; --warm-soft:#fbeee7;
+    --radius:14px; --shadow:0 1px 2px rgba(20,25,40,.05),0 6px 24px rgba(20,25,40,.06);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#12151c; --surface:#1a1f29; --ink:#e9ecf2; --muted:#a3abba; --line:#2a303c;
+      --accent:#8c9eff; --accent-soft:#232a45; --calm:#6cc5ad; --calm-soft:#1c2f2b; --warm:#f0a07a; --warm-soft:#33241d; }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  a{color:var(--accent)}
+  .wrap{max-width:920px;margin:0 auto;padding:0 24px}
+  nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;gap:20px;align-items:center;height:56px;overflow-x:auto;white-space:nowrap}
+  nav b{margin-inline-end:auto;letter-spacing:.2px}
+  nav .lang{border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--ink)}
+  nav a{color:var(--muted);text-decoration:none;font-size:15px}
+  nav a:hover{color:var(--ink)}
+  header{padding:72px 0 40px}
+  .tag{display:inline-block;font-size:13px;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+  h1{font-size:clamp(34px,5vw,52px);line-height:1.1;margin:16px 0 16px;letter-spacing:-.5px}
+  h2{font-size:30px;margin:0 0 8px;letter-spacing:-.3px}
+  h3{font-size:19px;margin:0 0 6px}
+  .lead{font-size:20px;color:var(--muted);max-width:720px}
+  .meta{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:24px;color:var(--muted);font-size:15px}
+  .meta strong{color:var(--ink)}
+  section{padding:56px 0;border-top:1px solid var(--line)}
+  .sub{color:var(--muted);margin:0 0 28px;max-width:700px}
+  .grid{display:grid;gap:16px}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow)}
+  .card p{margin:6px 0 0;color:var(--muted)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:15px}
+  /* journey */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .tabs button{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 16px;cursor:pointer}
+  .tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .panel{display:none}
+  .panel.on{display:block}
+  .verdict{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:10px}
+  .no{background:var(--warm-soft);color:var(--warm)} .yes{background:var(--calm-soft);color:var(--calm)}
+  .kv{display:grid;grid-template-columns:130px 1fr;gap:6px 16px;margin-top:12px;font-size:16px}
+  .kv dt{color:var(--muted)} .kv dd{margin:0}
+  /* playground */
+  .play{display:grid;grid-template-columns:minmax(260px,1fr) minmax(260px,1.2fr);gap:20px}
+  @media (max-width:720px){.play{grid-template-columns:1fr}}
+  label.row{display:grid;grid-template-columns:110px 1fr 54px;align-items:center;gap:10px;margin:10px 0;font-size:15px}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .out{font-variant-numeric:tabular-nums;text-align:end;font-weight:600}
+  .result .big{font-size:34px;font-weight:700;letter-spacing:-.5px}
+  .result .why{color:var(--muted);font-size:15px;margin-top:6px}
+  .bar{position:relative;height:38px;margin:18px 0 6px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+  .bar .range{position:absolute;top:8px;bottom:8px;background:var(--accent-soft);border:1px solid var(--accent);border-radius:6px}
+  .bar .pt{position:absolute;top:4px;bottom:4px;width:3px;background:var(--accent);border-radius:2px}
+  .axis{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+  .presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .presets button{font:inherit;font-size:13px;border:1px dashed var(--line);background:none;color:var(--muted);border-radius:8px;padding:4px 10px;cursor:pointer}
+  .presets button:hover{color:var(--ink);border-color:var(--muted)}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  /* quadrant */
+  .quad{display:grid;grid-template-columns:28px 1fr;gap:8px}
+  .qgrid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px;min-height:300px}
+  .q{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface);cursor:pointer;transition:transform .15s,border-color .15s}
+  .q:hover,.q:focus{transform:translateY(-2px);border-color:var(--accent);outline:none}
+  .q small{color:var(--muted);display:block}
+  .q .plan{display:none;margin-top:8px;font-size:14px;color:var(--calm)}
+  .q.open .plan{display:block}
+  .ylab{writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;color:var(--muted);font-size:13px}
+  .xlab{grid-column:2;text-align:center;color:var(--muted);font-size:13px}
+  /* layers */
+  .layers{display:flex;flex-direction:column;gap:10px}
+  .layer{display:grid;grid-template-columns:170px 1fr;gap:16px;align-items:center;padding:14px 18px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+  .layer code{font-weight:700}
+  .layer.core{border-color:var(--accent);background:var(--accent-soft)}
+  .arrow{text-align:center;color:var(--muted);font-size:13px}
+  /* decisions */
+  details{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:0 20px}
+  summary{cursor:pointer;padding:16px 0;font-weight:600;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"＋";color:var(--muted);margin-inline-end:10px}
+  details[open] summary::before{content:"－"}
+  details .body{padding:0 0 18px;color:var(--muted)}
+  details .body b{color:var(--ink)}
+  .road li{margin:6px 0}
+  .done{color:var(--calm)} .todo{color:var(--muted)}
+  footer{padding:48px 0 80px;color:var(--muted);font-size:15px;border-top:1px solid var(--line)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Rubik","Assistant",Arial,sans-serif}
+  .bar,.axis{direction:ltr}
+  .kv{grid-template-columns:150px 1fr}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <b>Luzli</b>
+  <a href="#problem">הבעיה</a>
+  <a href="#journey">מסע העיצוב</a>
+  <a href="#playground">משחקייה</a>
+  <a href="#decisions">החלטות</a>
+  <a href="#architecture">ארכיטקטורה</a>
+  <a href="#privacy">פרטיות</a>
+  <a href="#process">דרך העבודה</a>
+  <a class="lang" href="index.html" lang="en" dir="ltr">English</a>
+</div></nav>
+
+<header><div class="wrap">
+  <span class="tag">מקרה בוחן · שלב העיצוב</span>
+  <h1>מתכננים לו״ז שלומד את הסטודנטית</h1>
+  <p class="lead">Luzli עוזרת לסטודנטים לאזן בין לימודים, עבודה וחיים. היא מושכת מטלות ממודל, משבצת אותן בזמן פנוי אמיתי, ולומדת כמה זמן, וכמה מאמץ, כל סוג מטלה דורש <em>דווקא ממך</em>.</p>
+  <div class="meta">
+    <span><strong>התפקיד שלי:</strong> ארכיטקטורה, לוגיקה, שילוב LLM, שרת</span>
+    <span><strong>צוות:</strong> 4 (שתי מפתחות, שתיים בצד העסקי והמחקר)</span>
+    <span><strong>סטטוס:</strong> הארכיטקטורה וההחלטות העיצוביות גמורות; עוד אין אב־טיפוס</span>
+  </div>
+</div></header>
+
+<section id="problem"><div class="wrap">
+  <h2>הבעיה</h2>
+  <p class="sub">קל להוריד אפליקציית תכנון וקל לנטוש אותה. בממוצע רק כ־4% מהמשתמשים באפליקציות פרודוקטיביות עדיין פעילים אחרי 30 יום.</p>
+  <div class="grid g3">
+    <div class="card"><h3>רשימות, לא החלטות</h3><p>רוב הכלים רושמים משימות, אבל לא עוזרים להחליט מה לעשות עכשיו, או מתי.</p></div>
+    <div class="card"><h3>החיים נדחקים הצידה</h3><p>מנוחה וחברים הם הדבר הראשון שנעלם כשהדדליינים מצטברים.</p></div>
+    <div class="card"><h3>מידה אחת לא מתאימה לאף אחד</h3><p>אותה מטלה לוקחת זמן שונה, ומאמץ שונה, לסטודנטים שונים.</p></div>
+  </div>
+  <h3 style="margin-top:32px">קווים שהמוצר לעולם לא חוצה</h3>
+  <div class="chips" style="margin-top:12px">
+    <span class="chip">עד 5 משימות במסך "עכשיו"</span>
+    <span class="chip">בלי "נכשלת" ובלי ערימות אדומות של איחורים</span>
+    <span class="chip">0–3 תזכורות ביום, לפי בחירתה</span>
+    <span class="chip">אף פעם לא לאבד מידע</span>
+    <span class="chip">לא לשנות בחירה שלה בלי לשאול</span>
+    <span class="chip">קשיים, אף פעם לא אבחנות</span>
+  </div>
+</div></section>
+
+<section id="journey"><div class="wrap">
+  <h2>מסע העיצוב: לחזות זמן ומאמץ</h2>
+  <p class="sub">השאלה המרכזית: כמה זמן ייקח לה המטלה הזו, וכמה היא תהיה קשה לה? עברתי שלושה עיצובים. שניים נפסלו, וכל פסילה לימדה משהו.</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="j1">1 · קטגוריות קבועות</button>
+    <button role="tab" aria-selected="false" data-tab="j2">2 · ממדים למטלה</button>
+    <button role="tab" aria-selected="false" data-tab="j3">3 · ללמוד מההיסטוריה</button>
+  </div>
+  <div class="card panel on" id="j1">
+    <span class="verdict no">נפסל</span>
+    <h3>לשים כל מטלה בקופסה: קריאה, כתיבה, קוד…</h3>
+    <dl class="kv">
+      <dt>הרעיון</dt><dd>ללמוד את הקצב שלה לפי קטגוריה.</dd>
+      <dt>למה נכשל</dt><dd>מטלות אמיתיות מערבבות כמה סוגי עבודה. תרגיל במבני נתונים הוא פתרון בעיות <em>וגם</em> קוד באותו זמן, ואי אפשר לפרק אותו.</dd>
+      <dt>מה נשאר</dt><dd>רשימה קצרה של סוגים, שמשמשת בהמשך רק כעזר.</dd>
+    </dl>
+  </div>
+  <div class="card panel" id="j2">
+    <span class="verdict no">נפסל</span>
+    <h3>לתאר כל מטלה בכמה סולמות</h3>
+    <dl class="kv">
+      <dt>הרעיון</dt><dd>חשיבה, הפקה, קליטה, בהירות וחדשנות, כל אחד 0–3. לחזות לפי נקודות קרובות ב"מפה".</dd>
+      <dt>למה נכשל</dt><dd>יותר מדי הגדרות, וקריאה ל־LLM על כל מטלה: איטי, יקר וקשה להסביר.</dd>
+      <dt>מה נשאר</dt><dd>"לחזות לפי מטלות דומות מהעבר", התובנה המרכזית.</dd>
+    </dl>
+  </div>
+  <div class="card panel" id="j3">
+    <span class="verdict yes">נבחר</span>
+    <h3>רוב המטלות חוזרות על עצמן. לומדים מההיסטוריה שלה.</h3>
+    <dl class="kv">
+      <dt>המודל</dt><dd>לכל מטלה יש <b>קורס</b> ו<b>משפחה</b> ("תרגיל 4" שייך יחד עם "תרגיל 3"). סוג עבודה, כעזר, נקבע פעם אחת לכל משפחה.</dd>
+      <dt>מה נלמד</dt><dd>שני ערכים נפרדים לכל משפחה: <b>זמן</b> (כמה לשריין) ו<b>מאמץ</b> (מתי ואיך).</dd>
+      <dt>למה הוא מנצח</dt><dd>מיידי, כמעט בחינם, עובד בלי אינטרנט, ואפשר להסביר אותו: <em>"4 שעות, כי תרגיל 3 לקח לך 4."</em></dd>
+    </dl>
+  </div>
+</div></section>
+
+<section id="effort"><div class="wrap">
+  <h2>זמן הוא לא קושי</h2>
+  <p class="sub">תרגיל ארוך בהסתברות יכול להיות קליל. הוכחה קצרה בתיאוריה יכולה לסחוט את הראש. לכן Luzli לומדת את שניהם בנפרד, וכל אחד מהם משפיע על החלטות אחרות. לחצו על רבע.</p>
+  <div class="quad">
+    <div class="ylab">מאמץ ↑</div>
+    <div class="qgrid">
+      <div class="q" tabindex="0"><b>קצר · כבד</b><small>למשל הוכחה במבני נתונים</small><div class="plan">← שעות השיא, מפגש של 45 דקות, אף פעם לא ליד מטלה כבדה אחרת.</div></div>
+      <div class="q" tabindex="0"><b>ארוך · כבד</b><small>למשל פרויקט גמר</small><div class="plan">← פריסה על כמה ימים, שלב ראשון קטן, להתחיל מוקדם.</div></div>
+      <div class="q" tabindex="0"><b>קצר · קל</b><small>למשל בוחן קריאה</small><div class="plan">← נכנס בהפסקה בין שיעורים, גם בשעות עם פחות אנרגיה.</div></div>
+      <div class="q" tabindex="0"><b>ארוך · קל</b><small>למשל סט תרגילים ארוך בהסתברות</small><div class="plan">← אפשר בלוקים ארוכים, גם בערב.</div></div>
+    </div>
+    <div></div><div class="xlab">← זמן</div>
+  </div>
+</div></section>
+
+<section id="playground"><div class="wrap">
+  <h2>משחקייה: איך נוצר חיזוי</h2>
+  <p class="sub">הזיזו את מספר השעות שסטודנטית השקיעה בשלושת התרגילים האחרונים במשפחה, וראו איך משתנה החיזוי לתרגיל הבא. זו המחשה פשוטה של ההיגיון, לא המוצר עצמו.</p>
+  <div class="card play">
+    <div>
+      <label class="row">תרגיל 1 <input type="range" id="e1" min="1" max="8" step="0.5" value="2"><span class="out" id="o1"></span></label>
+      <label class="row">תרגיל 2 <input type="range" id="e2" min="1" max="8" step="0.5" value="3"><span class="out" id="o2"></span></label>
+      <label class="row">תרגיל 3 <input type="range" id="e3" min="1" max="8" step="0.5" value="4"><span class="out" id="o3"></span></label>
+      <div class="presets">
+        <button data-p="2,3,4">נעשה קשה יותר</button>
+        <button data-p="4,4,4">יציב</button>
+        <button data-p="2,6,2.5">קל/קשה לסירוגין</button>
+      </div>
+    </div>
+    <div class="result">
+      <div style="color:var(--muted);font-size:14px">תרגיל 4, הערכה</div>
+      <div class="big" id="est" dir="rtl"></div>
+      <div class="bar" aria-hidden="true"><div class="range" id="rg"></div><div class="pt" id="pt"></div></div>
+      <div class="axis"><span>0</span><span>5</span><span>10 ש׳</span></div>
+      <div class="why" id="why"></div>
+    </div>
+  </div>
+  <p class="note">הכללים בהמחשה: משתמשים במגמה רק כשקו ישר מסביר היטב את ההיסטוריה; אחרת משתמשים בחציון. הטווח הוא אי־הוודאות, והזמן שמשוריין לפני הדדליין נקבע לפי הקצה העליון שלו. אין "‎+30%‎" קבוע.</p>
+</div></section>
+
+<section id="decisions"><div class="wrap">
+  <h2>רשומות החלטה</h2>
+  <p class="sub">כל החלטה נכתבת לפני הקוד: ההקשר, האפשרויות, הבחירה והמחיר שלה.</p>
+
+  <details><summary>ה־LLM מתרגם; קוד דטרמיניסטי מחליט</summary><div class="body">
+    <b>הקשר:</b> LLM יכול גם להבין מטלה וגם לשבץ אותה.<br>
+    <b>הבחירה:</b> ה־LLM רק הופך טקסט חופשי לנתונים מובנים. השיבוץ נעשה בקוד טהור ודטרמיניסטי.<br>
+    <b>למה:</b> אותו קלט נותן אותה תוכנית, אפשר לבדוק את זה, זה מיידי, ואפשר להסביר.<br>
+    <b>המחיר:</b> צריך לתכנן את כללי השיבוץ במפורש, ולא "לבקש" אותם מהמודל.
+  </div></details>
+
+  <details><summary>חוקים קודם, LLM בסוף: בערך 0–15 קריאות לסמסטר</summary><div class="body">
+    <b>אפשרויות שהושוו:</b> לסווג כל מטלה עם LLM (≈60 קריאות), ניקוד בכמה ממדים (≈60 קריאות ארוכות יותר), מודל מאומן משלנו (אימון ותחזוקה), או היסטוריה וחוקים.<br>
+    <b>הבחירה:</b> ניקוי כותרות וחוקים פשוטים, וקריאה ל־LLM רק למשפחה שלא נראתה קודם, פעם אחת, בקבוצות, עם שמירה של התשובה.<br>
+    <b>המחיר:</b> את החוקים צריך לתחזק; החיזויים בתחילת הסמסטר גסים.
+  </div></details>
+
+  <details><summary>מרווח ביטחון לפי אי־ודאות, לא "‎+30%‎" קבוע</summary><div class="body">
+    <b>הקשר:</b> הערכות טועות לשני הכיוונים, ובאופן שונה אצל כל סטודנטית.<br>
+    <b>הבחירה:</b> לחזות טווח. המרווח לפני הדדליין נקבע לפי רוחב הטווח של הסטודנטית עצמה.<br>
+    <b>המטרה:</b> לסיים הרבה לפני הדדליין, בלי למלא את הלו״ז פחות.
+  </div></details>
+
+  <details><summary>התחלה קרה: שכבות גיבוי שמתמזגות בהדרגה</summary><div class="body">
+    <b>הסדר:</b> אותה משפחה באותו קורס ← אותו סוג עבודה ← אותו קורס ← כל המטלות ← ברירת מחדל ניטרלית.<br>
+    <b>למה למזג:</b> נקודת נתונים אחת צריכה להשפיע קצת, לא להשתלט.<br>
+    <b>בהמשך, בהסכמה:</b> דפוסים אנונימיים ומצטברים מסטודנטים שלמדו את אותו קורס, שמוצגים רק מעל גודל קבוצה מינימלי.
+  </div></details>
+
+  <details><summary>בחירה של המשתמשת לא נדרסת בשקט</summary><div class="body">
+    כל ערך בפרופיל זוכר מאיפה הוא הגיע: <code>onboarding</code>, <code>learned</code> או <code>user</code>. הלמידה רשאית לתקן את הניחושים של עצמה, ומציגה את השינוי עם אפשרות ביטול. ערך שהמשתמשת קבעה משתנה רק אחרי שואלים אותה.
+  </div></details>
+
+  <details><summary>כללים מפורשים להתנגשויות עם מודל</summary><div class="body">
+    דדליין שהוקדם <b>מנצח</b>, עם התראה והצעה לתכנון מחדש. דדליין שנדחה <b>שומר</b> על התאריך של הסטודנטית ומוסיף תגית. מטלה שנמחקה במודל מסומנת, ולא נמחקת.
+  </div></details>
+</div></section>
+
+<section id="architecture"><div class="wrap">
+  <h2>ארכיטקטורה</h2>
+  <p class="sub">מונורפו של TypeScript בשכבות (ארכיטקטורה משושה). התלויות מצביעות רק פנימה, ולכן ללוגיקה לא משנה אם היא רצה בדפדפן, באפליקציה לטלפון או בשרת, וגם לא איזה ספק LLM עומד מאחורי השער.</p>
+  <div class="layers" dir="ltr">
+    <div class="layer" dir="rtl"><code>apps/web</code><span>ממשק המשתמש (אתר ← PWA ← חנויות האפליקציות, אותה לוגיקה)</span></div>
+    <div class="arrow">↓ תלוי ב־</div>
+    <div class="layer" dir="rtl"><code>application</code><span>תרחישי שימוש שמחברים את הלוגיקה לעולם החיצון דרך פורטים</span></div>
+    <div class="arrow">↓</div>
+    <div class="layer core" dir="rtl"><code>core</code><span>פונקציות טהורות: שיבוץ, למידה, ייבוא ממודל. בלי רשת, בלי אחסון, בלי שעון. כולן נבדקות בבדיקות יחידה.</span></div>
+    <div class="arrow">↓</div>
+    <div class="layer" dir="rtl"><code>contracts</code><span>סכמות Zod: מקור אחד לטיפוסי TypeScript, לבדיקה בזמן ריצה ול־JSON Schema שנשלח ל־LLM</span></div>
+  </div>
+  <p class="note">המתאמים (<code>infra-client</code>: אחסון מקומי וסנכרון) והשרת (Supabase: Postgres, Auth, Edge Functions) מממשים את הפורטים שמוגדרים ב־<code>contracts</code>.</p>
+</div></section>
+
+<section id="privacy"><div class="wrap">
+  <h2>פרטיות כחלק מהתכנון</h2>
+  <p class="sub">נתוני התנהגות, קישור אישי למודל וטקסט חופשי הם מידע רגיש. ההגנה היא חלק מהארכיטקטורה, לא משהו שמוסיפים בסוף.</p>
+  <div class="grid g2">
+    <div class="card"><h3>למודל אין זיכרון</h3><p>מה ש־Luzli זוכרת הוא כמה פריטים מובנים במסד הנתונים שלנו, מתוך רשימה מותרת. הסטודנטית יכולה לראות, לערוך ולמחוק כל אחד מהם.</p></div>
+    <div class="card"><h3>להשתמש, לא לשמור</h3><p>ריקון ראש משמש במלואו כדי לעזור עכשיו. נשמרות רק התוצאות המובנות.</p></div>
+    <div class="card"><h3>לנקות לפני, לבדוק אחרי</h3><p>פרטים אישיים מוחלפים בממלאי מקום לפני קריאה ל־LLM. התשובות נבדקות מול סכמה, ונסרקות לחיפוש מזהים ושפה מביישת.</p></div>
+    <div class="card"><h3>סודות בשרת, אבטחה ברמת השורה</h3><p>מפתחות לא מגיעים לדפדפן. כל סטודנטית מגיעה רק לשורות שלה. ייצוא ומחיקה בנויים מההתחלה.</p></div>
+  </div>
+</div></section>
+
+<section id="process"><div class="wrap">
+  <h2>איך אני עובדת</h2>
+  <div class="grid g3">
+    <div class="card"><h3>קודם מחליטים, אחר כך כותבים קוד</h3><p>בעיה ← אפשרויות ← ביקורת ← החלטה, הכול בכתב. גם עיצובים שנפסלו מתועדים.</p></div>
+    <div class="card"><h3>בדיקות קודם</h3><p>בדיקה שנכשלת מגדירה את ההתנהגות, ואז הקוד גורם לה לעבור. כללי המוצר מקובעים בבדיקות.</p></div>
+    <div class="card"><h3>AI ככלי, לא ככותב</h3><p>אני משתמשת בעוזרי AI כדי לעבוד מהר, אבל כל החלטה עיצובית כאן היא שלי, ואני יכולה להסביר ולהגן על כל אחת מהן.</p></div>
+  </div>
+  <h3 style="margin-top:36px">מפת דרכים</h3>
+  <ul class="road">
+    <li class="done">✓ מונורפו וגבולות בין שכבות</li>
+    <li class="done">✓ חוזים של הדומיין ונתוני דמה</li>
+    <li class="done">✓ עיצוב הפרטיות וסוכן ה־LLM</li>
+    <li class="done">✓ מודל הלמידה: זמן, מאמץ, דיוק</li>
+    <li class="todo">○ לוגיקה: פרופיל התחלתי, למידה, שיבוץ לפי תקציב זמן</li>
+    <li class="todo">○ אב־טיפוס לחיץ ובדיקה עם משתמשים</li>
+    <li class="todo">○ שרת: שער LLM, סנכרון מודל</li>
+    <li class="todo">○ תכנון לתקופת מבחנים; מטרות לטווח ארוך</li>
+  </ul>
+</div></section>
+
+<footer><div class="wrap">
+  Luzli נבנית על ידי צוות של ארבע סטודנטיות. קוד המוצר פרטי; הקוד המלא זמין לפי בקשה.
+</div></footer>
+
+<script>
+  // tabs
+  document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected','false'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+    b.setAttribute('aria-selected','true'); document.getElementById(b.dataset.tab).classList.add('on');
+  }));
+  // quadrants
+  document.querySelectorAll('.q').forEach(q=>{
+    const t=()=>q.classList.toggle('open');
+    q.addEventListener('click',t); q.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t();}});
+  });
+  // playground: simplified illustration of the prediction rules
+  const ids=['e1','e2','e3'], MAX=10;
+  const fmt=h=>(Math.round(h*2)/2).toString().replace(/\.0$/,'')+' ש׳';
+  function predict(y){
+    const x=[1,2,3], mx=2, my=(y[0]+y[1]+y[2])/3;
+    let sxy=0,sxx=0; for(let i=0;i<3;i++){sxy+=(x[i]-mx)*(y[i]-my);sxx+=(x[i]-mx)**2;}
+    const slope=sxy/sxx, b=my-slope*mx;
+    let ssr=0,sst=0; for(let i=0;i<3;i++){ssr+=(y[i]-(b+slope*x[i]))**2;sst+=(y[i]-my)**2;}
+    const r2= sst===0?1:1-ssr/sst;
+    const sorted=[...y].sort((a,b)=>a-b), median=sorted[1], spread=sorted[2]-sorted[0];
+    if(sst===0) return {est:my,lo:my*0.9,hi:my*1.15,why:'היסטוריה יציבה, ולכן טווח צר. Luzli בטוחה בחיזוי.'};
+    if(r2>=0.8 && Math.abs(slope)>=0.25){
+      const est=Math.min(Math.max(b+slope*4,0.5),sorted[2]*1.6);
+      return {est,lo:est-0.5,hi:est+0.75+spread*0.15,why:`מגמה ברורה (≈${slope>0?'+':''}${slope.toFixed(1)} ש׳ לכל תרגיל), ולכן Luzli ממשיכה אותה, עם תקרה.`};
+    }
+    return {est:median,lo:sorted[0],hi:sorted[2]+0.5,why:'אין דפוס אמין. Luzli משתמשת בחציון, שומרת על טווח רחב ומשריינת לפי הקצה העליון. בדיקה אחרי המפגש הראשון מצמצמת את הטווח.'};
+  }
+  function draw(){
+    const y=ids.map(i=>+document.getElementById(i).value);
+    ids.forEach((i,k)=>document.getElementById('o'+(k+1)).textContent=fmt(y[k]));
+    const r=predict(y), lo=Math.max(0,r.lo), hi=Math.min(MAX,r.hi);
+    document.getElementById('est').textContent=`${fmt(r.est)}  (${fmt(lo)}–${fmt(hi)})`;
+    document.getElementById('why').textContent=r.why;
+    const rg=document.getElementById('rg'); rg.style.left=(lo/MAX*100)+'%'; rg.style.width=((hi-lo)/MAX*100)+'%';
+    document.getElementById('pt').style.left=`calc(${Math.min(r.est,MAX)/MAX*100}% - 1px)`;
+  }
+  ids.forEach(i=>document.getElementById(i).addEventListener('input',draw));
+  document.querySelectorAll('.presets button').forEach(b=>b.addEventListener('click',()=>{
+    b.dataset.p.split(',').forEach((v,k)=>document.getElementById(ids[k]).value=v); draw();
+  }));
+  draw();
+</script>
+</body>
+</html>

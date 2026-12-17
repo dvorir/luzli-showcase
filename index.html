@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Luzli — designing a planner that learns the student</title>
+<link rel="alternate" hreflang="he" href="he.html">
 <meta name="description" content="Case study: the architecture and design decisions behind Luzli, a student planning app that learns each student's pace and effort.">
 <style>
   :root{
@@ -22,7 +23,8 @@
   .wrap{max-width:920px;margin:0 auto;padding:0 24px}
   nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
   nav .wrap{display:flex;gap:20px;align-items:center;height:56px;overflow-x:auto;white-space:nowrap}
-  nav b{margin-right:auto;letter-spacing:.2px}
+  nav b{margin-inline-end:auto;letter-spacing:.2px}
+  nav .lang{border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--ink)}
   nav a{color:var(--muted);text-decoration:none;font-size:15px}
   nav a:hover{color:var(--ink)}
   header{padding:72px 0 40px}
@@ -57,7 +59,7 @@
   @media (max-width:720px){.play{grid-template-columns:1fr}}
   label.row{display:grid;grid-template-columns:110px 1fr 54px;align-items:center;gap:10px;margin:10px 0;font-size:15px}
   input[type=range]{width:100%;accent-color:var(--accent)}
-  .out{font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
+  .out{font-variant-numeric:tabular-nums;text-align:end;font-weight:600}
   .result .big{font-size:34px;font-weight:700;letter-spacing:-.5px}
   .result .why{color:var(--muted);font-size:15px;margin-top:6px}
   .bar{position:relative;height:38px;margin:18px 0 6px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
@@ -88,7 +90,7 @@
   details{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:0 20px}
   summary{cursor:pointer;padding:16px 0;font-weight:600;list-style:none}
   summary::-webkit-details-marker{display:none}
-  summary::before{content:"＋";color:var(--muted);margin-right:10px}
+  summary::before{content:"＋";color:var(--muted);margin-inline-end:10px}
   details[open] summary::before{content:"－"}
   details .body{padding:0 0 18px;color:var(--muted)}
   details .body b{color:var(--ink)}
@@ -109,6 +111,7 @@
   <a href="#architecture">Architecture</a>
   <a href="#privacy">Privacy</a>
   <a href="#process">Process</a>
+  <a class="lang" href="he.html" lang="he">עברית</a>
 </div></nav>
 
 <header><div class="wrap">
