@@ -29,6 +29,7 @@
 
 | | |
 |---|---|
+| 🎯 **Core** | Focus is the product, planning is the engine |
 | 🧭 **Design journey** | 3 designs explored, 2 rejected with documented reasons, 1 chosen |
 | 🧠 **What it learns** | *Time* and *effort* per student, separately. Difficulty isn't time. |
 | 💸 **LLM cost** | About 15 calls a semester instead of hundreds: rules first, LLM last |
@@ -54,6 +55,49 @@ Students juggle deadlines across several courses, often alongside a job, and res
 - **A calm "Now" view.** At most five tasks at a time.
 - **Learns the user.** Peak hours, personal pace and how far ahead they like to finish are learned from behavior and one-tap feedback. Feedback comes in a supportive, advisor-like tone.
 - **Built around difficulties, not diagnoses.** The app asks what's hard (starting, estimating time, remembering, focusing), never about ADHD.
+
+## Finding the core: why a student would use Luzli
+
+Before designing more features, I stepped back and asked a *Jobs To Be Done* question: what job does a student hire Luzli to do, and what does it replace?
+
+- **The struggling moment.** Nobody looks for a planner on a calm day. The moment comes mid-semester, when a student has fallen far behind and doesn't know what to do first or how to close the gap.
+- **What they hire today.** Often it's a friend who says firmly: "Start with *this* one, now." That friend decides, picks one thing, gives permission to ignore the rest for a moment, and says *now*.
+- **What Luzli replaces.** To-do lists, and productivity apps that don't see the student's constraints. A list knows *what* to do. Luzli also knows *when*, *how much*, and whether it fits at all.
+- **The job, in one sentence.** "When everything piles up and I don't know where to start, I want to know what to do right now, and that it's enough, so I can feel calm and in control of the semester."
+
+**What this changed**
+
+- **Focus is the product, planning is the engine.** The student sees one task and *why* it was chosen. Behind it, a scheduler that learns their time, effort and constraints makes that choice right. Every new feature is tested against one question: does it help them know where to start, now?
+- **Time optimization, not time management.** The student gets a plan; they don't have to build one. Rest is part of the optimization, not what's left over.
+- **The first experience is a rescue plan, not a setup form.** Import from Moodle, show what is truly urgent, what can be done in a minimal version and what can wait, then a first 15-minute step.
+- **The real retention risk is success.** A student who hired Luzli to catch up may leave once they have. So the product has to move deliberately from "rescue" to "this won't happen again".
+
+### How the thinking changed: defining "balance"
+
+Balance is easy to promise and hard to define. It took four rounds:
+
+1. *Balance in hours* ("at least 10 hours of rest a week"). Rejected: a fixed number creates guilt when you miss it.
+2. *Compare each week to the student's "normal" week.* Rejected: exam weeks, double shifts and holidays look nothing alike. There is no norm.
+3. *Compare what happened to that week's plan.* Rejected: it grades the person, which breaks a core product rule: *we promise a realistic plan, not that you'll keep it.*
+4. **Final: balance is a property of the plan, not a score of the person.** It is checked before the week starts: protected time stays out, effort is spread, daily capacity follows the optional morning energy check-in. If no balanced week is possible, Luzli warns early and offers options. Feedback is positive and specific about what worked, even partly. When something didn't work, there is no score, only an offer to adjust the plan. What actually happened feeds the learning, never a judgment.
+
+### How the thinking changed: learning without surveillance
+
+Students do their work on a tablet or laptop, outside the app. How can Luzli learn their pace without watching them?
+
+1. *Ask after every task* ("how long did it take?"). Rejected: nobody answers after day two, and day 30 is the number that matters.
+2. *Track activity on the device.* Rejected outright: it's surveillance.
+3. **Final: learn from actions the student takes for themselves**, such as "done", "move to tomorrow" and opening a reminder, plus **a question only when it's worth it**: early in a new task family, when uncertainty is high, at most once a day, always skippable. As the ranges narrow, the questions fade away. When data is missing, Luzli widens its uncertainty range instead of guessing.
+
+### Exceptional time
+
+Students get sick, pick up extra shifts, or just have a hard afternoon. One mechanism covers both the planned and the unexpected: the student marks a time range (a few hours, a day or longer), in advance or in the moment, with no reason asked. "A bit hard" makes the plan lighter and still counts toward learning. "Exceptional" clears the range and is left out of learning, so one bad week doesn't teach Luzli that the student got slower. Tasks inside the range move only after the student approves a single prepared suggestion.
+
+### How I work through a design
+
+- **Ask before proposing.** Start from the team's own idea, then compare options with a critique of each, then decide.
+- **A pre-mortem for every proposal.** I assume every prompt will tire students, so each idea has to answer three questions: what does it cost them (taps, attention), what happens if they ignore it (it must keep working, just less precisely), and how will we test it with real students.
+- **Assumptions are not facts.** Insights like the struggling moment start from our own experience as students. They are being checked in student interviews and a survey before they harden into code.
 
 ## Architecture
 
@@ -170,6 +214,7 @@ TypeScript (strict) · pnpm workspaces · Zod · Vitest · Supabase (Postgres, A
 - [x] Domain contracts and mock data
 - [x] Privacy and LLM agent design
 - [x] Learning model design (time, effort, accuracy)
+- [x] Product core (Jobs To Be Done), balance and exceptional-time design
 - [ ] Core logic: onboarding profile, work methods, Moodle import, scheduler, learning
 - [ ] Clickable prototype and user testing
 - [ ] Server: LLM gateway, Moodle sync
