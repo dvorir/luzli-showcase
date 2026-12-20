@@ -93,6 +93,25 @@ Students do their work on a tablet or laptop, outside the app. How can Luzli lea
 
 Students get sick, pick up extra shifts, or just have a hard afternoon. One mechanism covers both the planned and the unexpected: the student marks a time range (a few hours, a day or longer), in advance or in the moment, with no reason asked. "A bit hard" makes the plan lighter and still counts toward learning. "Exceptional" clears the range and is left out of learning, so one bad week doesn't teach Luzli that the student got slower. Tasks inside the range move only after the student approves a single prepared suggestion.
 
+### Deciding what goes in the "Now" view
+
+The "Now" view shows at most five things, so the ordering rule is the product. My starting point: it's easier to continue something already started, unless something else is pressing. The work was defining "pressing" without a magic number.
+
+- **Pressing = slack, not days.** Slack is the free time left before the deadline minus the time the task still needs, taken from the upper end of the learned range. "Three days left" means nothing; "two free hours for four hours of work" does.
+- **Slack is checked jointly.** Three tasks due tonight can each fit alone and still not fit together, so everything due by the same time is checked as a group.
+- **Two questions, in order.** First, anything whose slack is running out gets in without debate. Then the rest are weighed by continuity (already started), closure (a step that can be finished today) and energy fit. The weights start as defaults and are learned from what the student picks and swaps.
+- **Negative slack is not an ordering problem.** No red pile. Luzli says it looks tight and offers two or three real moves: ask for an extension, submit partially, free a desired (not protected) block.
+- **Margins that match the student.** I rejected a shared daily buffer. Each task gets a margin sized by how predictable that task family has been *for this student*; a new family gets a wide one. Overruns never interrupt work: the plan is quietly redone at the next natural stop.
+
+### Exam period: planning for work with no finish line
+
+An assignment is done when it's submitted. Studying for an exam never is: material is forgotten, topics need revisiting, and several exams compete for the same days. So exam planning is its own mode.
+
+- **Each period has its own constraint profile.** In exams the whole week changes: no lectures, fewer shifts, less social time. Luzli prepares one proposal with every change, approved in one tap or edited item by item. Sleep and meals stay protected in every period.
+- **Rules decide *when*, the LLM decides *what*.** Rules reserve study blocks from hours learned per course, spread backward from the exam, with heavy topics in peak hours and several exams interleaved. The LLM splits the syllabus into topics once per course, and the result is cached.
+- **One topic per block.** The real struggle (my own, too) is not finding time but scattering inside it. Each block names one topic and a length.
+- **Spaced review** revisits each topic two or three times with growing gaps. No readiness percentage and no "you're not ready": only what was done and what's next.
+
 ### How I work through a design
 
 - **Ask before proposing.** Start from the team's own idea, then compare options with a critique of each, then decide.
@@ -117,7 +136,7 @@ flowchart LR
 | Layer | Responsibility |
 |---|---|
 | `contracts` | Zod schemas, entities, policies and ports. The single source of truth shared by design and logic. |
-| `core` | Pure functions: onboarding, scheduling, learning, Moodle import. No I/O and no clock. Fully unit-tested. |
+| `core` | Pure functions: onboarding, scheduling, learning, Moodle import. No I/O and no clock. Each function ships with its tests (in progress). |
 | `application` | Use cases that connect core logic to ports. |
 | `infra-client` | Adapters: offline storage, sync, HTTP. |
 | `apps/web` | User interface. |
@@ -215,11 +234,14 @@ TypeScript (strict) · pnpm workspaces · Zod · Vitest · Supabase (Postgres, A
 - [x] Privacy and LLM agent design
 - [x] Learning model design (time, effort, accuracy)
 - [x] Product core (Jobs To Be Done), balance and exceptional-time design
+- [x] "Now" view ordering and exam-period design
 - [ ] Core logic: onboarding profile, work methods, Moodle import, scheduler, learning
 - [ ] Clickable prototype and user testing
 - [ ] Server: LLM gateway, Moodle sync
 - [ ] Time-budget scheduling: fixed, protected and flexible time
-- [ ] Exam-period planning and long-term goals
+- [ ] Exam-period planning (build)
+- [ ] Long-term goals
+- [ ] CI: lint and tests on every pull request
 
 ---
 
