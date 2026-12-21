@@ -23,7 +23,7 @@
 > Case study of a student planning app I'm building with a team of four.
 > The product code is in a private repository; this page shows the problem, the thinking and my part in it.
 
-**My role:** tech lead: architecture, domain logic, LLM integration and server.
+**My role:** co-founder & tech lead: architecture, domain logic, LLM integration and server.
 
 ## At a glance
 
