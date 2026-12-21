@@ -236,7 +236,8 @@ TypeScript (strict) · pnpm workspaces · Zod · Vitest · Supabase (Postgres, A
 - [x] Product core (Jobs To Be Done), balance and exceptional-time design
 - [x] "Now" view ordering and exam-period design
 - [ ] Core logic: onboarding profile, work methods, Moodle import, scheduler, learning
-- [ ] Clickable prototype and user testing
+- [x] Clickable prototype
+- [ ] Testing the prototype with 5 students
 - [ ] Server: LLM gateway, Moodle sync
 - [ ] Time-budget scheduling: fixed, protected and flexible time
 - [ ] Exam-period planning (build)
