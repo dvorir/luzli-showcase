@@ -23,7 +23,7 @@
 > Case study of a student planning app I'm building with a team of four.
 > The product code is in a private repository; this page shows the problem, the thinking and my part in it.
 
-**My role:** co-founder & tech lead: architecture, domain logic, LLM integration and server.
+**My role:** tech lead: architecture, domain logic, LLM integration and server.
 
 ## At a glance
 
@@ -236,7 +236,8 @@ TypeScript (strict) · pnpm workspaces · Zod · Vitest · Supabase (Postgres, A
 - [x] Product core (Jobs To Be Done), balance and exceptional-time design
 - [x] "Now" view ordering and exam-period design
 - [ ] Core logic: onboarding profile, work methods, Moodle import, scheduler, learning
-- [ ] Clickable prototype and user testing
+- [x] Clickable prototype
+- [ ] Testing the prototype with 5 students
 - [ ] Server: LLM gateway, Moodle sync
 - [ ] Time-budget scheduling: fixed, protected and flexible time
 - [ ] Exam-period planning (build)
