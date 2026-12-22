@@ -12,6 +12,7 @@
 <p align="center">
   <img alt="TypeScript strict" src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white">
   <img alt="Zod" src="https://img.shields.io/badge/Zod-contracts-3E67B1?logo=zod&logoColor=white">
+  <a href="https://github.com/dvorir/luzli-showcase/actions/workflows/test.yml"><img alt="Tests" src="https://github.com/dvorir/luzli-showcase/actions/workflows/test.yml/badge.svg"></a>
   <img alt="Vitest" src="https://img.shields.io/badge/Vitest-tests%20first-6E9F18?logo=vitest&logoColor=white">
   <img alt="Supabase" src="https://img.shields.io/badge/Supabase-Postgres%20%2B%20Edge-3FCF8E?logo=supabase&logoColor=white">
   <img alt="Architecture" src="https://img.shields.io/badge/architecture-hexagonal-82A06E">
@@ -242,7 +243,7 @@ TypeScript (strict) · pnpm workspaces · Zod · Vitest · Supabase (Postgres, A
 - [ ] Time-budget scheduling: fixed, protected and flexible time
 - [ ] Exam-period planning (build)
 - [ ] Long-term goals
-- [ ] CI: lint and tests on every pull request
+- [x] End-to-end tests for this site (Playwright), run on every pull request
 
 ---
 
